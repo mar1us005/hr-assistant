@@ -3,7 +3,7 @@ import os
 import pytest
 
 os.environ.setdefault("HR_TODAY", "2026-12-14")
-for key in ("GEMINI_API_KEY", "ANTHROPIC_API_KEY", "OPENAI_API_KEY"):
+for key in ("OPENROUTER_API_KEY", "GEMINI_API_KEY", "ANTHROPIC_API_KEY", "OPENAI_API_KEY"):
     os.environ.pop(key, None)
 
 

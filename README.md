@@ -6,7 +6,7 @@ semnăturile și lucrurile fizice**: interviul, „angajează”, aprobarea unei
 
 Pagina principală arată exact asta, în două coloane: **„A făcut aplicația singură”** și **„Așteaptă un om”**.
 
-**Stack:** Python · FastAPI · SQLite · Jinja · Gemini, Claude sau OpenAI (opțional) · python-docx · pytest · Docker · GitHub Actions
+**Stack:** Python · FastAPI · SQLite · Jinja · OpenRouter (gratuit), Gemini, Claude sau OpenAI (opțional) · python-docx · pytest · Docker · GitHub Actions
 
 ## Ce face aplicația și ce face omul
 
@@ -43,14 +43,18 @@ se face atunci după cuvinte cheie și pe ecran scrie „fără AI”.
 Pentru AI, copiați `.env.example` ca `.env` și puneți o cheie:
 
 ```
-GEMINI_API_KEY=...        # gratuit din https://aistudio.google.com, cu un cont Google
+OPENROUTER_API_KEY=...    # gratuit: cont pe https://openrouter.ai → Keys → Create key, fără card
 ```
 
-Merge la fel cu `ANTHROPIC_API_KEY` sau `OPENAI_API_KEY`. Furnizorul și modelul se aleg în `reguli.toml`. Dacă AI-ul nu
+Cu OpenRouter, aplicația folosește `openrouter/free`. E un router care alege singur un model gratuit disponibil, așa că
+aplicația merge în continuare și când un model anume iese din oferta gratuită. Limita gratuită e de aproximativ 50 de
+cereri AI pe zi: ajunge pentru o firmă mică și pentru demonstrație.
+
+Merge la fel cu `GEMINI_API_KEY`, `ANTHROPIC_API_KEY` sau `OPENAI_API_KEY`. Furnizorul și modelul se aleg în `reguli.toml`. Dacă AI-ul nu
 răspunde, aplicația trece singură pe reguli și scrie asta lângă evaluare, ca procesul să nu se oprească.
 
-Pe planul gratuit Gemini, Google poate folosi datele trimise ca să-și îmbunătățească produsele. Cu CV-uri reale se
-folosește un plan plătit sau alt furnizor.
+Modelele gratuite (OpenRouter, Gemini) pot păstra și folosi datele trimise. Pentru test și demonstrație sunt potrivite;
+cu CV-uri reale se folosește un plan plătit.
 
 ## Mentenanță
 
@@ -77,12 +81,12 @@ folosește un plan plătit sau alt furnizor.
 hrapp/
   rules.py      regulile de HR (fără AI): zile de concediu, aprobare, preaviz, calculul final
   services.py   procesele: angajare, concediu, plecare, sarcini programate
-  ai.py         evaluarea CV-urilor cu Gemini / Claude / OpenAI, cu trecere automată pe reguli
+  ai.py         evaluarea CV-urilor cu OpenRouter / Gemini / Claude / OpenAI, cu trecere automată pe reguli
   documents.py  documentele din șabloane și exportul în Word
   main.py       interfața web și rolurile
   sabloane/     contract, ordine, emailuri: text editabil
 reguli.toml     toate setările firmei
-tests/          32 de teste: reguli, procese, interfața de la cap la coadă
+tests/          39 de teste: reguli, procese, interfața de la cap la coadă
 ```
 
 ## Limite cunoscute

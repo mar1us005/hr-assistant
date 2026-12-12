@@ -22,8 +22,9 @@ prag_refuz = 40                    # sub această notă, aplicația propune refu
 pastrare_date_luni = 6             # datele candidaților respinși se șterg după atâtea luni
 
 [ai]
-# auto = primul furnizor care are cheie în .env; fara = doar reguli, fără AI
+# auto = primul furnizor care are cheie în .env (openrouter, gemini, claude, openai); fara = doar reguli, fără AI
 furnizor = "auto"
+model_openrouter = "openrouter/free"     # router gratuit: alege singur un model gratuit disponibil
 model_gemini = "gemini-flash-latest"
 model_claude = "claude-haiku-5-5"
 model_openai = "gpt-4.1-mini"

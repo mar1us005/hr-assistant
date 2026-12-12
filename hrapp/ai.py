@@ -1,6 +1,7 @@
 """AI pentru evaluarea CV-urilor și pentru întrebările de interviu/plecare.
 
-Furnizorul se alege din reguli.toml ([ai] furnizor) și din cheile din .env: Gemini, Claude sau OpenAI.
+Furnizorul se alege din reguli.toml ([ai] furnizor) și din cheile din .env: OpenRouter (are modele gratuite),
+Gemini, Claude sau OpenAI.
 Fără cheie, sau dacă AI-ul nu răspunde, aplicația merge mai departe cu reguli simple și o spune pe ecran:
 procesele de HR nu se opresc niciodată din cauza AI-ului."""
 from __future__ import annotations
@@ -14,7 +15,7 @@ from dataclasses import dataclass, field
 
 from .config import settings, today
 
-TIMEOUT = 40
+TIMEOUT = 60
 
 
 @dataclass
@@ -32,7 +33,7 @@ def provider() -> tuple[str, str] | None:
     """(nume, model) sau None când nu e configurat niciun AI."""
     ai = settings().ai
     choice = ai.get("furnizor", "auto")
-    keys = {"gemini": "GEMINI_API_KEY", "claude": "ANTHROPIC_API_KEY", "openai": "OPENAI_API_KEY"}
+    keys = {"openrouter": "OPENROUTER_API_KEY", "gemini": "GEMINI_API_KEY", "claude": "ANTHROPIC_API_KEY", "openai": "OPENAI_API_KEY"}
     if choice == "fara":
         return None
     names = [choice] if choice in keys else list(keys)
@@ -42,9 +43,16 @@ def provider() -> tuple[str, str] | None:
     return None
 
 
+NAMES = {"openrouter": "OpenRouter", "gemini": "Gemini", "claude": "Claude", "openai": "OpenAI"}
+
+
+def label(found: tuple[str, str]) -> str:
+    return f"{NAMES[found[0]]} ({found[1]})"
+
+
 def status() -> str:
     found = provider()
-    return f"{found[0].capitalize()} ({found[1]})" if found else "oprit, merge pe reguli"
+    return label(found) if found else "oprit, merge pe reguli"
 
 
 # ---- apelul către furnizor ----------------------------------------------------------------------------------------
@@ -57,7 +65,16 @@ def _post(url: str, body: dict, headers: dict) -> dict:
 
 def ask_json(system: str, prompt: str) -> dict:
     name, model = provider()
-    if name == "gemini":
+    if name == "openrouter":
+        # openrouter/free alege singur un model gratuit disponibil; modelele gratuite se schimbă des.
+        data = _post("https://openrouter.ai/api/v1/chat/completions",
+                     {"model": model, "temperature": 0.2,
+                      "messages": [{"role": "system", "content": system},
+                                   {"role": "user", "content": prompt + "\n\nRăspunde doar cu un obiect JSON valid, fără alt text."}]},
+                     {"authorization": f"Bearer {os.environ['OPENROUTER_API_KEY']}",
+                      "http-referer": "https://github.com/mar1us005/hr-assistant", "x-title": "Asistent HR"})
+        text = data["choices"][0]["message"]["content"]
+    elif name == "gemini":
         data = _post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
                      {"systemInstruction": {"parts": [{"text": system}]},
                       "contents": [{"role": "user", "parts": [{"text": prompt}]}],
@@ -76,8 +93,16 @@ def ask_json(system: str, prompt: str) -> dict:
                       "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}]},
                      {"authorization": f"Bearer {os.environ['OPENAI_API_KEY']}"})
         text = data["choices"][0]["message"]["content"]
-    text = re.sub(r"^```(json)?|```$", "", text.strip(), flags=re.MULTILINE).strip()
-    return json.loads(text)
+    return parse_json(text)
+
+
+def parse_json(text: str) -> dict:
+    """Primul obiect JSON din răspuns: unele modele îl pun între ``` sau adaugă text înainte și după."""
+    text = re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL)
+    start, end = text.find("{"), text.rfind("}")
+    if start == -1 or end <= start:
+        raise ValueError("Răspunsul AI-ului nu conține JSON.")
+    return json.loads(text[start:end + 1])
 
 
 # ---- evaluarea unui CV ----------------------------------------------------------------------------------------------
@@ -103,7 +128,7 @@ def evaluate(job_title: str, requirements: list[str], cv_text: str) -> Evaluatio
             return Evaluation(
                 score=max(0, min(100, int(data["score"]))), summary=str(data["summary"]),
                 strengths=[str(x) for x in data.get("strengths", [])][:6], gaps=[str(x) for x in data.get("gaps", [])][:6],
-                questions=[str(x) for x in data.get("questions", [])][:4], mode=f"{found[0].capitalize()} ({found[1]})")
+                questions=[str(x) for x in data.get("questions", [])][:4], mode=label(found))
         except Exception as error:  # noqa: BLE001 - orice eroare de AI trece pe reguli
             result = evaluate_with_rules(requirements, cv_text)
             result.warnings.append(f"AI-ul nu a răspuns ({type(error).__name__}); evaluarea e făcută pe reguli.")
@@ -183,7 +208,7 @@ def exit_questions(position: str, reason: str, years: float) -> tuple[list[str],
                             f"Un angajat pe postul „{position}” pleacă din firmă (motiv: {reason}, vechime {years:.1f} ani). "
                             'Propune 5 întrebări scurte pentru discuția de plecare, ca firma să afle ce poate îmbunătăți. '
                             'JSON: {"questions": ["..."]}')
-            return [str(q) for q in data["questions"]][:6], f"{found[0].capitalize()} ({found[1]})"
+            return [str(q) for q in data["questions"]][:6], label(found)
         except Exception:  # noqa: BLE001
             pass
     return [

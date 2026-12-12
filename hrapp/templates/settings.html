@@ -21,8 +21,8 @@
     <section class="card">
       <h2>Inteligența artificială</h2>
       <p>Folosit acum: <b>{{ ai_status }}</b>{% if not ai_on %}. Pentru AI, pune o cheie în fișierul <span class="kbd">.env</span> (vezi <span class="kbd">.env.example</span>).{% endif %}</p>
-      <p class="small muted">AI-ul evaluează CV-urile și propune întrebări. Toate calculele, aprobările și documentele merg pe reguli, așa că aplicația funcționează și fără AI. Furnizorul (Gemini, Claude sau OpenAI) se alege din setări, fără schimbări în cod.</p>
-      <p class="note">Pe planul gratuit Gemini, Google poate folosi datele trimise. Cu CV-uri reale se folosește un plan plătit sau alt furnizor.</p>
+      <p class="small muted">AI-ul evaluează CV-urile și propune întrebări. Toate calculele, aprobările și documentele merg pe reguli, așa că aplicația funcționează și fără AI. Furnizorul (OpenRouter, Gemini, Claude sau OpenAI) se alege din setări, fără schimbări în cod.</p>
+      <p class="note">Modelele gratuite (OpenRouter <span class="kbd">openrouter/free</span>, Gemini gratuit) au o limită de cereri pe zi și pot păstra datele trimise. Pentru test și demonstrație sunt potrivite; cu CV-uri reale se folosește un plan plătit.</p>
     </section>
     <section class="card">
       <h2>Date și siguranță</h2>
