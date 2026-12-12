@@ -46,7 +46,10 @@ CREATE TABLE IF NOT EXISTS log (
 
 
 def connect(path: str | os.PathLike | None = None) -> sqlite3.Connection:
-    conn = sqlite3.connect(path or os.environ.get("HR_DB", "hr.db"), check_same_thread=False)
+    path = str(path or os.environ.get("HR_DB", "hr.db"))
+    if path != ":memory:":
+        Path(path).resolve().parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(path, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     conn.executescript(SCHEMA)
