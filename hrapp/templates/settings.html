@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon %}
+{% block title %}Setări și reguli{% endblock %}
+{% block head %}<h1>Setări și reguli</h1><p>Regulile se schimbă în fișierul <span class="kbd">reguli.toml</span>, fără programare. Cheia AI se pune în <span class="kbd">.env</span>.</p>{% endblock %}
+{% block content %}
+<div class="grid two">
+  <section class="card">
+    <h2>Reguli în vigoare</h2>
+    <table>
+      <tr><td>Concediu de odihnă anual</td><td class="num"><b>{{ s.leave_per_year }} zile calendaristice</b>, fără sărbători</td></tr>
+      <tr><td>Cererea de concediu se face cu cel puțin</td><td class="num"><b>{{ s.leave_notice_days }} zile</b> înainte</td></tr>
+      <tr><td>Câte persoane din același departament pot fi în concediu deodată fără decizia șefului</td><td class="num"><b>{{ s.max_away_per_department }}</b>; următoarea cerere merge la șef</td></tr>
+      <tr><td>Preaviz la demisie</td><td class="num"><b>{{ s.resignation_notice_days }} zile</b></td></tr>
+      <tr><td>Notă de la care se propune invitația la interviu</td><td class="num"><b>{{ s.invite_threshold }}</b>/100</td></tr>
+      <tr><td>Notă sub care se propune refuzul</td><td class="num"><b>{{ s.reject_threshold }}</b>/100</td></tr>
+      <tr><td>Sărbători legale încărcate</td><td class="num"><b>{{ s.holidays|length }} zile</b> (2026–2027)</td></tr>
+    </table>
+    <p class="note" style="margin-top: 12px">Din 1 ianuarie 2028, Codul muncii trece la minimum 22 de zile lucrătoare de concediu. Atunci se modifică doar <span class="kbd">reguli.toml</span>.</p>
+  </section>
+  <div>
+    <section class="card">
+      <h2>Inteligența artificială</h2>
+      <p>Folosit acum: <b>{{ ai_status }}</b>{% if not ai_on %}. Pentru AI, pune o cheie în fișierul <span class="kbd">.env</span> (vezi <span class="kbd">.env.example</span>).{% endif %}</p>
+      <p class="small muted">AI-ul evaluează CV-urile și propune întrebări. Toate calculele, aprobările și documentele merg pe reguli, așa că aplicația funcționează și fără AI. Furnizorul (Gemini, Claude sau OpenAI) se alege din setări, fără schimbări în cod.</p>
+      <p class="note">Pe planul gratuit Gemini, Google poate folosi datele trimise. Cu CV-uri reale se folosește un plan plătit sau alt furnizor.</p>
+    </section>
+    <section class="card">
+      <h2>Date și siguranță</h2>
+      <ul class="checks">
+        <li class="y">{{ icon('check') }}<span>Backup automat în fiecare zi, păstrat {{ s.keep_backups_days }} zile. Ultimele: {{ backups|join(', ') or 'încă niciunul' }}.</span></li>
+        <li class="y">{{ icon('check') }}<span>Datele candidaților respinși se șterg singure după {{ s.keep_candidates_months }} luni.</span></li>
+        <li class="y">{{ icon('check') }}<span>IDNP-ul se afișează mascat; apare întreg doar în contract.</span></li>
+        <li class="y">{{ icon('check') }}<span>Fiecare rol vede doar ce îl privește; jurnalul arată cine a decis ce.</span></li>
+      </ul>
+      <p class="small muted" style="margin-top: 10px">Baza de date: <span class="kbd">{{ db_path }}</span></p>
+    </section>
+  </div>
+</div>
+{% endblock %}

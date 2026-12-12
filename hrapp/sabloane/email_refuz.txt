@@ -1,0 +1,11 @@
+Subiect: Răspuns la candidatura pentru ${job}
+
+Bună ziua, ${candidat},
+
+Vă mulțumim pentru timpul acordat candidaturii la postul de ${job}. De data aceasta am ales un alt candidat, al cărui profil corespunde mai bine cerințelor actuale.
+
+Datele dumneavoastră vor fi șterse din evidența noastră după ${luni} luni. Vă dorim mult succes.
+
+Cu stimă,
+${director}
+${firma}

@@ -1,0 +1,12 @@
+# Pe un server: docker compose up -d  →  http://adresa-serverului:8000
+services:
+  hr:
+    build: .
+    ports: ["8000:8000"]
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./data:/app/data            # baza de date și backup-urile rămân pe server
+      - ./reguli.toml:/app/reguli.toml:ro
+    restart: unless-stopped

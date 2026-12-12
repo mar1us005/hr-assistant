@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon, who %}
+{% block title %}Jurnal{% endblock %}
+{% block head %}<h1>Jurnal</h1><p>Tot ce s-a întâmplat: cine a decis ce și ce a făcut aplicația singură.</p>{% endblock %}
+{% block content %}
+<div class="actions" style="margin-bottom: 14px">
+  <a class="btn small {{ '' if not cine else 'secondary' }}" href="/jurnal">Tot</a>
+  <a class="btn small {{ '' if cine == 'auto' else 'secondary' }}" href="/jurnal?cine=auto">Doar automat</a>
+  <a class="btn small {{ '' if cine == 'om' else 'secondary' }}" href="/jurnal?cine=om">Doar oameni</a>
+</div>
+<section class="card">
+  <table>
+    <thead><tr><th style="width: 150px">Când</th><th style="width: 110px">Cine</th><th style="width: 120px">Proces</th><th>Ce</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+    <tr><td class="small muted">{{ r.at }}</td><td>{{ who(r.actor) }}</td><td class="small">{{ r.process|capitalize }}</td>
+      <td>{% if r.link %}<a href="{{ r.link }}" style="color: inherit">{{ r.text }}</a>{% else %}{{ r.text }}{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

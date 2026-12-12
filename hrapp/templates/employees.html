@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon %}
+{% block title %}Angajați{% endblock %}
+{% block head %}<h1>Angajați</h1><p>{% if v.role == 'sef' %}Departamentul {{ v.person.department }}.{% else %}Toată firma.{% endif %} Soldul de concediu se calculează automat.</p>{% endblock %}
+{% block content %}
+<section class="card">
+  <table>
+    <thead><tr><th>Nume</th><th>Funcția</th><th>Departament</th><th>Șef</th><th>Angajat din</th><th class="num">Concediu rămas {{ today.year }}</th><th>Stare</th></tr></thead>
+    <tbody>
+    {% for e in employees %}
+    <tr class="clickable" onclick="location='/angajati/{{ e.id }}'">
+      <td><a href="/angajati/{{ e.id }}"><b>{{ e.name }}</b></a></td><td>{{ e.position }}</td><td>{{ e.department }}</td><td>{{ e.manager or '—' }}</td>
+      <td>{{ e.hire_date|data }}</td><td class="num">{{ balances[e.id].left }} / {{ balances[e.id].entitled }} zile</td>
+      <td>{% if e.status == 'activ' %}<span class="badge ok">Activ</span>{% elif e.status == 'nou' %}<span class="badge auto">Începe {{ e.hire_date|data }}</span>{% elif e.status == 'pleacă' %}<span class="badge om">Pleacă {{ e.last_day|data }}</span>{% else %}<span class="badge grey">Plecat</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

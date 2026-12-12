@@ -1,0 +1,11 @@
+Subiect: Invitație la interviu – ${job}
+
+Bună ziua, ${candidat},
+
+Vă mulțumim pentru interesul față de postul de ${job} la ${firma}. CV-ul dumneavoastră ne-a atras atenția și am dori să ne cunoaștem la un interviu.
+
+Vă rugăm să ne răspundeți cu 2–3 intervale care vă convin în zilele următoare.
+
+Cu stimă,
+${director}
+${firma}

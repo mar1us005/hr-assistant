@@ -1,0 +1,19 @@
+CONTRACT INDIVIDUAL DE MUNCĂ nr. ${numar} (PROIECT)
+
+${oras}, ${data_doc}
+
+Angajator: ${firma}, IDNO ${idno}, reprezentat de director ${director}.
+Salariat: ${angajat}, IDNP ${idnp}.
+
+1. Salariatul se angajează în funcția de ${functie}, departamentul ${departament}.
+2. Data începerii activității: ${data_start}. Contractul se încheie pe durată nedeterminată.
+3. Locul de muncă: sediul angajatorului din ${oras}.
+4. Durata timpului de muncă: 40 de ore pe săptămână, 5 zile lucrătoare.
+5. Salariul de funcție: ${salariu} lei lunar, plătit de două ori pe lună.
+6. Concediul de odihnă anual: ${zile_concediu} de zile calendaristice, fără zilele de sărbătoare nelucrătoare.
+7. Perioada de probă: 3 luni.
+8. Celelalte drepturi și obligații ale părților sunt cele prevăzute de Codul muncii și de regulamentul intern.
+
+Angajator: ________________          Salariat: ________________
+
+Proiect generat automat. Se verifică de jurist înainte de semnare.

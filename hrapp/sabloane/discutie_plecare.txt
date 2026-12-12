@@ -1,0 +1,9 @@
+DISCUȚIA DE PLECARE – ${angajat}
+
+Funcția: ${functie}. Motivul plecării: ${motiv}. Ultima zi: ${ultima_zi}.
+Discuția o face: ${sef}.
+
+Întrebări propuse (${sursa}):
+${intrebari}
+
+Răspunsurile se notează pe scurt, fără date personale în plus, ca firma să știe ce poate îmbunătăți.

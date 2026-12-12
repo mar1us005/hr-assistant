@@ -1,0 +1,41 @@
+# Setările și regulile aplicației. Se modifică aici, fără cod; aplicația le citește la pornire.
+
+[companie]
+nume = "Atelier Nord SRL"
+idno = "1012600000000"
+oras = "Chișinău"
+director = "Elena Ciobanu"
+
+[concediu]
+# Codul muncii, art. 113: minimum 28 de zile calendaristice, fără sărbătorile nelucrătoare.
+# Din 1 ianuarie 2028 legea trece la minimum 22 de zile lucrătoare: atunci se schimbă aici.
+zile_pe_an = 28
+cerere_cu_zile_inainte = 14        # cererea se face cu cel puțin atâtea zile înainte
+max_colegi_lipsa_departament = 1   # câți colegi din același departament pot lipsi deodată fără decizia șefului
+
+[plecare]
+preaviz_demisie_zile = 14          # Codul muncii, art. 85
+
+[candidati]
+prag_invitatie = 70                # de la această notă, aplicația propune invitația la interviu
+prag_refuz = 40                    # sub această notă, aplicația propune refuzul
+pastrare_date_luni = 6             # datele candidaților respinși se șterg după atâtea luni
+
+[ai]
+# auto = primul furnizor care are cheie în .env; fara = doar reguli, fără AI
+furnizor = "auto"
+model_gemini = "gemini-flash-latest"
+model_claude = "claude-haiku-5-5"
+model_openai = "gpt-4.1-mini"
+
+[backup]
+pastreaza_zile = 14
+
+[sarbatori]
+# Zile de sărbătoare nelucrătoare (Codul muncii, art. 111). Paștele se schimbă în fiecare an: verificați anual.
+zile = [
+  "2026-01-01", "2026-01-07", "2026-01-08", "2026-03-08", "2026-04-12", "2026-04-13", "2026-04-20",
+  "2026-05-01", "2026-05-09", "2026-06-01", "2026-08-27", "2026-08-31", "2026-12-25",
+  "2027-01-01", "2027-01-07", "2027-01-08", "2027-03-08", "2027-05-01", "2027-05-02", "2027-05-03",
+  "2027-05-09", "2027-05-10", "2027-06-01", "2027-08-27", "2027-08-31", "2027-12-25",
+]

@@ -1,0 +1,14 @@
+ORDIN nr. ${numar}-p (PROIECT)
+cu privire la încetarea contractului individual de muncă
+
+${oras}, ${data_doc}
+
+În temeiul ${temei},
+
+ORDON:
+1. Se încetează contractul individual de muncă al lui ${angajat}, ${functie}, departamentul ${departament}, la data de ${ultima_zi}. Motiv: ${motiv}.
+2. Contabilitatea va achita în ultima zi de lucru toate sumele cuvenite, inclusiv compensația pentru ${zile_nefolosite} zile de concediu nefolosit.
+3. Se eliberează salariatului documentele privind activitatea de muncă.
+
+Director ________________ ${director}
+Am luat cunoștință: ________________ ${angajat}

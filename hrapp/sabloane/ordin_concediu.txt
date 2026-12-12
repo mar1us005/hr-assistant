@@ -1,0 +1,13 @@
+ORDIN nr. ${numar}-c (PROIECT)
+cu privire la acordarea concediului
+
+${oras}, ${data_doc}
+
+În temeiul art. 112–117 din Codul muncii și al cererii salariatului,
+
+ORDON:
+1. Se acordă lui ${angajat}, ${functie}, ${tip_concediu} de ${zile} zile calendaristice, în perioada ${de_la} – ${pana_la}.
+2. Contabilitatea va calcula și va achita indemnizația de concediu în termenul prevăzut de lege.
+
+Director ________________ ${director}
+Am luat cunoștință: ________________ ${angajat}

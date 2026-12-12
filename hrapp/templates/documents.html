@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon %}
+{% block title %}Documente{% endblock %}
+{% block head %}<h1>Documente</h1><p>Toate sunt generate automat din șabloane. Se descarcă în Word, se verifică și se semnează.</p>{% endblock %}
+{% block content %}
+{% set kinds = [(None, 'Toate'), ('ordin', 'Ordine'), ('contract', 'Contracte'), ('email', 'Emailuri trimise'), ('calcul', 'Calcule finale'), ('plan', 'Planuri'), ('plecare', 'Discuții de plecare')] %}
+<div class="actions" style="margin-bottom: 14px">{% for key, label in kinds %}<a class="btn small {{ '' if tip == key else 'secondary' }}" href="/documente{{ '?tip=' ~ key if key }}">{{ label }}</a>{% endfor %}</div>
+<section class="card">
+  {% if docs %}
+  <table>
+    <thead><tr><th>Document</th><th>Tip</th><th>Angajat</th><th>Generat</th><th></th></tr></thead>
+    <tbody>
+    {% for d in docs %}
+    <tr><td><a href="/documente/{{ d.id }}"><b>{{ d.title }}</b></a>{% if d.recipient %}<div class="small muted">trimis la {{ d.recipient }}</div>{% endif %}</td>
+      <td><span class="badge grey">{{ d.kind|capitalize }}</span></td><td>{{ d.name or '—' }}</td><td class="small muted">{{ d.created_at }}</td>
+      <td class="num"><a class="btn secondary small" href="/documente/{{ d.id }}/word">{{ icon('download') }}Word</a></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<div class="empty">Niciun document.</div>{% endif %}
+</section>
+{% endblock %}

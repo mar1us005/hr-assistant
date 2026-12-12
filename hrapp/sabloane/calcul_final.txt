@@ -1,0 +1,13 @@
+CALCULUL FINAL (ESTIMARE) – ${angajat}
+
+Ultima zi de lucru: ${ultima_zi}
+Luni lucrate în ${an}: ${luni}
+Zile de concediu cuvenite în ${an}: ${cuvenite}
+Zile de concediu folosite: ${folosite}
+Zile de concediu nefolosite: ${zile_nefolosite}
+
+Salariul de funcție: ${salariu} lei
+Estimare pe zi de concediu: ${pe_zi} lei
+Compensație estimată pentru concediul nefolosit: ${compensatie} lei
+
+Suma exactă o stabilește contabilul, după salariul mediu din ultimele luni (Regulamentul privind modul de calculare a salariului mediu).

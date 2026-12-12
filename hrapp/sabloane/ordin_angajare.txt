@@ -1,0 +1,13 @@
+ORDIN nr. ${numar}-p (PROIECT)
+cu privire la angajare
+
+${oras}, ${data_doc}
+
+În temeiul art. 65 din Codul muncii și al contractului individual de muncă nr. ${numar},
+
+ORDON:
+1. Se angajează ${angajat} în funcția de ${functie}, departamentul ${departament}, începând cu ${data_start}, cu salariul de funcție de ${salariu} lei lunar și perioadă de probă de 3 luni.
+2. ${sef} asigură instruirea și integrarea noului angajat.
+
+Director ________________ ${director}
+Am luat cunoștință: ________________ ${angajat}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon %}
+{% block title %}Calendar{% endblock %}
+{% block head %}<h1>Calendarul echipei · {{ title }}</h1><p>Cine lipsește și când. Se completează singur din cererile de concediu.</p>{% endblock %}
+{% block content %}
+<section class="card">
+  <div class="card-head">
+    <div class="actions"><a class="btn secondary small" href="/calendar?luna={{ prev_month }}">← Luna trecută</a><a class="btn secondary small" href="/calendar?luna={{ next_month }}">Luna viitoare →</a></div>
+    <div class="legend"><span><span class="badge" style="background:#5c7cfa;color:#fff">&nbsp;</span> concediu aprobat</span><span><span class="badge" style="background:#ffd8a8">&nbsp;</span> așteaptă șeful</span><span><span class="badge" style="background:#fff1f0">&nbsp;</span> sărbătoare</span></div>
+  </div>
+  {% if people %}
+  <div class="cal">
+    <table>
+      <thead><tr><th class="name"></th>{% for d in days %}<th class="{{ 'we' if d.weekday() >= 5 }} {{ 'hol' if d in holidays }}">{{ d.day }}<br><span class="muted">{{ 'LMMJVSD'[d.weekday()] }}</span></th>{% endfor %}</tr></thead>
+      <tbody>
+      {% set ns = namespace(dept=None) %}
+      {% for key, span in people.items() %}
+        {% if key[0] != ns.dept %}{% set ns.dept = key[0] %}<tr class="dept"><td colspan="{{ days|length + 1 }}">{{ key[0] }}</td></tr>{% endif %}
+        <tr><td class="name">{{ key[1] }}</td>
+        {% for d in days %}<td class="day {{ 'we' if d.weekday() >= 5 }} {{ 'hol' if d in holidays }}">{% if d in span %}<span class="{{ 'wait' if span[d] == 'la șef' else 'on' }}"></span>{% endif %}</td>{% endfor %}
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<div class="empty">Nimeni nu e în concediu luna aceasta.</div>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,14 @@
+PLANUL PRIMELOR ZILE – ${angajat}
+
+Funcția: ${functie}, departamentul ${departament}. Începe pe ${data_start}. Șef direct: ${sef}.
+
+Înainte de prima zi (până pe ${ziua_dinainte}):
+- se pregătesc laptopul, adresa de email și accesul în programe;
+- se pregătesc contractul și ordinul pentru semnare.
+
+Prima zi:
+- semnarea contractului și a ordinului;
+- instruirea de securitate și sănătate în muncă;
+- cunoașterea echipei și a regulamentului intern.
+
+După 30 de zile (${data_30}): discuție cu șeful despre cum merge adaptarea.

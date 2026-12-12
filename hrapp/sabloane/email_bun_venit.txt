@@ -1,0 +1,16 @@
+Subiect: Bine ai venit în echipa ${firma}!
+
+Bună, ${angajat},
+
+Ne bucurăm că vii alături de noi ca ${functie} în departamentul ${departament}. Te așteptăm pe ${data_start} la ora 9:00, la sediul din ${oras}.
+
+În prima zi:
+- semnezi contractul de muncă (adu buletinul de identitate);
+- primești laptopul și conturile de lucru;
+- faci instruirea de securitate și sănătate în muncă;
+- îl cunoști pe ${sef}, șeful tău direct, care te ajută în primele săptămâni.
+
+Dacă ai întrebări până atunci, răspunde la acest email.
+
+Cu drag,
+Echipa ${firma}
