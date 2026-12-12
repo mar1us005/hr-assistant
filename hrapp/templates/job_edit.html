@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon with context %}
+{% block title %}{{ _('Modifică postul') }}{% endblock %}
+{% block head %}<p class="small" style="margin:0"><a href="/angajari/{{ job.id }}">← {{ job.title }}</a></p><h1>{{ _('Modifică postul') }}</h1>{% endblock %}
+{% block content %}
+<section class="card" style="max-width: 760px">
+  <form class="stack" method="post" action="/angajari/{{ job.id }}/editeaza">
+    <div class="field"><label>{{ _('Denumirea postului') }}</label><input name="title" value="{{ job.title }}" required></div>
+    <div class="row">
+      <div class="field"><label>{{ _('Departament') }}</label><input name="department" value="{{ job.department }}" required></div>
+      <div class="field"><label>{{ _('Salariu (lei)') }}</label><input name="salary" type="number" step="100" value="{{ job.salary|int }}" required></div>
+    </div>
+    <div class="field"><label>{{ _('Șeful direct') }}</label><select name="manager_id">{% for m in managers %}<option value="{{ m.id }}" {{ 'selected' if m.id == job.manager_id }}>{{ m.name }} · {{ m.department }}</option>{% endfor %}</select></div>
+    <div class="field"><label>{{ _('Cerințe') }}</label><textarea name="requirements" required style="min-height: 180px">{{ job.requirements }}</textarea>
+      <div class="hint">{{ _('Candidații deja evaluați își păstrează nota; CV-urile noi se compară cu cerințele noi.') }}</div></div>
+    <div class="actions"><button class="btn">{{ _('Salvează') }}</button><a class="btn secondary" href="/angajari/{{ job.id }}">{{ _('Renunță') }}</a></div>
+  </form>
+</section>
+{% endblock %}

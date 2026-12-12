@@ -1,38 +1,48 @@
 {% extends "base.html" %}
-{% from "_ui.html" import icon %}
-{% block title %}Setări și reguli{% endblock %}
-{% block head %}<h1>Setări și reguli</h1><p>Regulile se schimbă în fișierul <span class="kbd">reguli.toml</span>, fără programare. Cheia AI se pune în <span class="kbd">.env</span>.</p>{% endblock %}
+{% from "_ui.html" import icon with context %}
+{% block title %}{{ _('Setări și reguli') }}{% endblock %}
+{% block head %}<h1>{{ _('Setări și reguli') }}</h1><p>{{ _('Regulile se schimbă în fișierul reguli.toml, fără programare. Cheile (AI, email, Telegram) se pun în .env.') }}</p>{% endblock %}
 {% block content %}
 <div class="grid two">
   <section class="card">
-    <h2>Reguli în vigoare</h2>
+    <h2>{{ _('Reguli în vigoare') }}</h2>
     <table>
-      <tr><td>Concediu de odihnă anual</td><td class="num"><b>{{ s.leave_per_year }} zile calendaristice</b>, fără sărbători</td></tr>
-      <tr><td>Cererea de concediu se face cu cel puțin</td><td class="num"><b>{{ s.leave_notice_days }} zile</b> înainte</td></tr>
-      <tr><td>Câte persoane din același departament pot fi în concediu deodată fără decizia șefului</td><td class="num"><b>{{ s.max_away_per_department }}</b>; următoarea cerere merge la șef</td></tr>
-      <tr><td>Preaviz la demisie</td><td class="num"><b>{{ s.resignation_notice_days }} zile</b></td></tr>
-      <tr><td>Notă de la care se propune invitația la interviu</td><td class="num"><b>{{ s.invite_threshold }}</b>/100</td></tr>
-      <tr><td>Notă sub care se propune refuzul</td><td class="num"><b>{{ s.reject_threshold }}</b>/100</td></tr>
-      <tr><td>Sărbători legale încărcate</td><td class="num"><b>{{ s.holidays|length }} zile</b> (2026–2027)</td></tr>
+      <tr><td>{{ _('Concediu de odihnă anual') }}</td><td class="num"><b>{{ _('{n} zile calendaristice', n=s.leave_per_year) }}</b>, {{ _('fără sărbători') }}</td></tr>
+      <tr><td>{{ _('Cererea de concediu se face cu cel puțin') }}</td><td class="num"><b>{{ _('{n} zile', n=s.leave_notice_days) }}</b> {{ _('înainte') }}</td></tr>
+      <tr><td>{{ _('Câte persoane din același departament pot fi în concediu deodată fără decizia șefului') }}</td><td class="num"><b>{{ s.max_away_per_department }}</b></td></tr>
+      <tr><td>{{ _('Preaviz la demisie') }}</td><td class="num"><b>{{ _('{n} zile', n=s.resignation_notice_days) }}</b></td></tr>
+      <tr><td>{{ _('Notă de la care se propune invitația la interviu') }}</td><td class="num"><b>{{ s.invite_threshold }}</b>/100</td></tr>
+      <tr><td>{{ _('Notă sub care se propune refuzul') }}</td><td class="num"><b>{{ s.reject_threshold }}</b>/100</td></tr>
+      <tr><td>{{ _('Sărbători legale încărcate') }}</td><td class="num"><b>{{ s.holidays|length }}</b> (2026–2027)</td></tr>
+      <tr><td>{{ _('Conturi de test pe pagina de intrare') }}</td><td class="num"><b>{{ _('da') if s.demo_logins else _('nu') }}</b></td></tr>
     </table>
-    <p class="note" style="margin-top: 12px">Din 1 ianuarie 2028, Codul muncii trece la minimum 22 de zile lucrătoare de concediu. Atunci se modifică doar <span class="kbd">reguli.toml</span>.</p>
+    <p class="note" style="margin-top: 12px">{{ _('Din 1 ianuarie 2028, Codul muncii trece la minimum 22 de zile lucrătoare de concediu. Atunci se modifică doar reguli.toml.') }}</p>
   </section>
   <div>
     <section class="card">
-      <h2>Inteligența artificială</h2>
-      <p>Folosit acum: <b>{{ ai_status }}</b>{% if not ai_on %}. Pentru AI, pune o cheie în fișierul <span class="kbd">.env</span> (vezi <span class="kbd">.env.example</span>).{% endif %}</p>
-      <p class="small muted">AI-ul evaluează CV-urile și propune întrebări. Toate calculele, aprobările și documentele merg pe reguli, așa că aplicația funcționează și fără AI. Furnizorul (OpenRouter, Gemini, Claude sau OpenAI) se alege din setări, fără schimbări în cod.</p>
-      <p class="note">Modelele gratuite (OpenRouter <span class="kbd">openrouter/free</span>, Gemini gratuit) au o limită de cereri pe zi și pot păstra datele trimise. Pentru test și demonstrație sunt potrivite; cu CV-uri reale se folosește un plan plătit.</p>
+      <h2>{{ _('Inteligența artificială') }}</h2>
+      <p>{{ _('Folosit acum') }}: <b>{{ _(ai_status) }}</b></p>
+      <p class="small muted">{{ _('AI-ul evaluează CV-urile, scrie anunțuri, răspunde la „Întreabă HR” și analizează plecările. Calculele, aprobările și documentele merg pe reguli, așa că aplicația funcționează și fără AI.') }}</p>
+      <p class="note">{{ _('Gratuit: o cheie OpenRouter (openrouter/free) în .env. Modelele gratuite au o limită zilnică și pot păstra datele trimise: potrivite pentru test; cu date reale, un plan plătit.') }}</p>
     </section>
     <section class="card">
-      <h2>Date și siguranță</h2>
+      <h2>{{ _('Notificări') }}</h2>
       <ul class="checks">
-        <li class="y">{{ icon('check') }}<span>Backup automat în fiecare zi, păstrat {{ s.keep_backups_days }} zile. Ultimele: {{ backups|join(', ') or 'încă niciunul' }}.</span></li>
-        <li class="y">{{ icon('check') }}<span>Datele candidaților respinși se șterg singure după {{ s.keep_candidates_months }} luni.</span></li>
-        <li class="y">{{ icon('check') }}<span>IDNP-ul se afișează mascat; apare întreg doar în contract.</span></li>
-        <li class="y">{{ icon('check') }}<span>Fiecare rol vede doar ce îl privește; jurnalul arată cine a decis ce.</span></li>
+        <li class="y">{{ icon('check') }}<span>{{ _('În aplicație (clopoțelul): mereu.') }}</span></li>
+        <li class="{{ 'y' if channels.email else 'n' }}">{{ icon('check' if channels.email else 'alert') }}<span>{{ _('Email:') }} {{ _('configurat') if channels.email else _('neconfigurat (SMTP_HOST în .env)') }}</span></li>
+        <li class="{{ 'y' if channels.telegram else 'n' }}">{{ icon('check' if channels.telegram else 'alert') }}<span>Telegram: {{ _('configurat') if channels.telegram else _('neconfigurat (TELEGRAM_BOT_TOKEN în .env)') }}</span></li>
       </ul>
-      <p class="small muted" style="margin-top: 10px">Baza de date: <span class="kbd">{{ db_path }}</span></p>
+    </section>
+    <section class="card">
+      <h2>{{ _('Date și siguranță') }}</h2>
+      <ul class="checks">
+        <li class="y">{{ icon('check') }}<span>{{ _('Parole păstrate doar ca hash (scrypt); sesiuni semnate.') }}</span></li>
+        <li class="y">{{ icon('check') }}<span>{{ _('Backup automat în fiecare zi, păstrat {n} zile.', n=s.keep_backups_days) }} {{ backups|join(', ') }}</span></li>
+        <li class="y">{{ icon('check') }}<span>{{ _('Datele candidaților respinși se șterg singure după {n} luni.', n=s.keep_candidates_months) }}</span></li>
+        <li class="y">{{ icon('check') }}<span>{{ _('IDNP-ul se afișează mascat; apare întreg doar în contract.') }}</span></li>
+        <li class="y">{{ icon('check') }}<span>{{ _('Fiecare rol vede doar ce îl privește; jurnalul arată cine a decis ce.') }}</span></li>
+      </ul>
+      <p class="small muted" style="margin-top: 10px">{{ _('Baza de date') }}: <span class="kbd">{{ db_path }}</span></p>
     </section>
   </div>
 </div>

@@ -1,24 +1,24 @@
 {% extends "base.html" %}
-{% from "_ui.html" import icon, who, leave_status %}
+{% from "_ui.html" import icon, who, leave_status with context %}
 {% block title %}{{ e.name }}{% endblock %}
-{% block head %}{% if v.role != 'angajat' %}<p class="small" style="margin:0"><a href="/angajati">← Angajați</a></p>{% endif %}<h1>{{ e.name }}</h1>
-<p>{{ e.position }} · {{ e.department }} · {% if e.status == 'activ' %}<span class="badge ok">Activ</span>{% elif e.status == 'nou' %}<span class="badge auto">Începe pe {{ e.hire_date|data }}</span>{% elif e.status == 'pleacă' %}<span class="badge om">Pleacă pe {{ e.last_day|data }}</span>{% else %}<span class="badge grey">Plecat</span>{% endif %}</p>{% endblock %}
+{% block head %}{% if v.role != 'angajat' %}<p class="small" style="margin:0"><a href="/angajati">← {{ _('Angajați') }}</a></p>{% endif %}<h1>{{ e.name }}</h1>
+<p>{{ e.position }} · {{ e.department }} ·
+{% if e.status == 'activ' %}<span class="badge ok">{{ _('Activ') }}</span>{% elif e.status == 'nou' %}<span class="badge auto">{{ _('Începe pe') }} {{ e.hire_date|data }}</span>{% elif e.status == 'pleacă' %}<span class="badge om">{{ _('Pleacă pe') }} {{ e.last_day|data }}</span>{% else %}<span class="badge grey">{{ _('Plecat') }}</span>{% endif %}</p>{% endblock %}
 {% block content %}
 <div class="grid main-side">
   <div>
-    {% set groups = [('plecare', 'Plecarea'), ('angajare', 'Angajarea și primele zile')] %}
-    {% for key, label in groups %}
+    {% for key, label in [('plecare', 'Plecarea'), ('angajare', 'Angajarea și primele zile')] %}
     {% set items = tasks|selectattr('process', 'equalto', key)|list %}
     {% if items %}
     <section class="card">
       {% set done = items|selectattr('done')|list|length %}
-      <div class="card-head"><h2>{{ label }}</h2><div style="display: flex; align-items: center; gap: 10px"><span class="small muted">{{ done }} din {{ items|length }} gata</span><div class="progress"><i style="width: {{ (100 * done / items|length)|round }}%"></i></div></div></div>
+      <div class="card-head"><h2>{{ _(label) }}</h2><div style="display: flex; align-items: center; gap: 10px"><span class="small muted">{{ _('{d} din {n} gata', d=done, n=items|length) }}</span><div class="progress"><i style="width: {{ (100 * done / items|length)|round }}%"></i></div></div></div>
       {% for t in items %}
       <div class="task {{ 'done' if t.done }}">
         {% if t.done %}<span class="check">{{ icon('check') }}</span>
-        {% elif t.owner == 'om' and v.role != 'angajat' %}<form method="post" action="/sarcini/{{ t.id }}/gata"><input type="hidden" name="next_url" value="/angajati/{{ e.id }}"><button class="check" title="Marchează ca gata"></button></form>
+        {% elif t.owner == 'om' and (v.role == 'director' or t.who == v.name) %}<form method="post" action="/sarcini/{{ t.id }}/gata"><input type="hidden" name="next_url" value="/angajati/{{ e.id }}"><button class="check" title="{{ _('Marchează ca gata') }}"></button></form>
         {% else %}<span class="check"></span>{% endif %}
-        <div class="text">{{ t.title }}<div class="small muted">{{ t.who or '' }}{% if t.due %} · până {{ t.due|data }}{% endif %}</div></div>
+        <div class="text">{{ _(t.title) }}<div class="small muted">{{ _(t.who or '') }}{% if t.due %} · {{ _('până') }} {{ t.due|data }}{% endif %}</div></div>
         {{ who(t.owner) }}
       </div>
       {% endfor %}
@@ -28,55 +28,74 @@
 
     {% if settlement %}
     <section class="card">
-      <div class="card-head"><h2>Calculul final</h2><span class="badge auto">{{ icon('bot') }}Calculat automat</span></div>
+      <div class="card-head"><h2>{{ _('Calculul final') }}</h2><span class="badge auto">{{ icon('bot') }}{{ _('Calculat automat') }}</span></div>
       <table>
-        <tr><td>Motiv</td><td class="num">{{ EXIT_REASONS[e.exit_reason][0] }} ({{ EXIT_REASONS[e.exit_reason][1] }})</td></tr>
-        <tr><td>Preaviz</td><td class="num">{% if settlement.notice_ok %}<span class="badge ok">{{ settlement.notice_days }} zile, în regulă</span>{% else %}<span class="badge om">{{ settlement.notice_note }}</span>{% endif %}</td></tr>
-        <tr><td>Zile de concediu cuvenite în {{ e.last_day[:4] }} ({{ settlement.worked_months }} luni)</td><td class="num">{{ settlement.earned_days }}</td></tr>
-        <tr><td>Zile folosite</td><td class="num">{{ settlement.used_days }}</td></tr>
-        <tr><td><b>Zile nefolosite, de compensat</b></td><td class="num"><b>{{ settlement.unused_days }}</b></td></tr>
-        <tr><td><b>Compensație estimată</b></td><td class="num"><b>{{ settlement.compensation|lei }} lei</b></td></tr>
+        <tr><td>{{ _('Motiv') }}</td><td class="num">{{ _(EXIT_REASONS[e.exit_reason][0]) }} ({{ EXIT_REASONS[e.exit_reason][1] }})</td></tr>
+        <tr><td>{{ _('Preaviz') }}</td><td class="num">{% if settlement.notice_ok %}<span class="badge ok">{{ _('{d} zile, în regulă', d=settlement.notice_days) }}</span>{% else %}<span class="badge om">{{ settlement.notice_note }}</span>{% endif %}</td></tr>
+        <tr><td>{{ _('Zile de concediu cuvenite în {y} ({m} luni)', y=e.last_day[:4], m=settlement.worked_months) }}</td><td class="num">{{ settlement.earned_days }}</td></tr>
+        <tr><td>{{ _('Zile folosite') }}</td><td class="num">{{ settlement.used_days }}</td></tr>
+        <tr><td><b>{{ _('Zile nefolosite, de compensat') }}</b></td><td class="num"><b>{{ settlement.unused_days }}</b></td></tr>
+        <tr><td><b>{{ _('Compensație estimată') }}</b></td><td class="num"><b>{{ settlement.compensation|lei }} lei</b></td></tr>
       </table>
-      <p class="note" style="margin-top: 10px">Estimare din salariul de funcție. Suma exactă o stabilește contabilul, după salariul mediu din ultimele luni.</p>
+      <p class="note" style="margin-top: 10px">{{ _('Estimare din salariul de funcție. Suma exactă o stabilește contabilul, după salariul mediu din ultimele luni.') }}</p>
     </section>
+    {% if v.role != 'angajat' and v.person.id != e.id %}
+    <section class="card">
+      <h2>{{ _('Discuția de plecare') }}</h2>
+      {% if e.exit_category %}<p><span class="badge grey">{{ _(EXIT_CATEGORIES[e.exit_category]) }}</span></p><p>{{ e.exit_notes }}</p>{% endif %}
+      <details class="box" {{ 'open' if not e.exit_category }}>
+        <summary>{{ _('Notează discuția') if not e.exit_category else _('Modifică notițele') }}</summary>
+        <form class="stack" method="post" action="/angajati/{{ e.id }}/discutie">
+          <div class="field"><label>{{ _('Motivul principal') }}</label><select name="category">{% for key, label in EXIT_CATEGORIES.items() %}<option value="{{ key }}" {{ 'selected' if key == e.exit_category }}>{{ _(label) }}</option>{% endfor %}</select></div>
+          <div class="field"><label>{{ _('Pe scurt, ce a spus') }}</label><textarea name="notes" placeholder="{{ _('Fără date personale în plus.') }}">{{ e.exit_notes or '' }}</textarea></div>
+          <button class="btn">{{ _('Salvează') }}</button>
+        </form>
+      </details>
+      <p class="small muted" style="margin-top: 8px">{{ _('Din aceste notițe, Rapoartele arată de ce pleacă oamenii.') }}</p>
+    </section>
+    {% endif %}
     {% endif %}
 
     <section class="card">
-      <h2>Documente</h2>
+      <h2>{{ _('Documente') }}</h2>
       {% if docs %}
       <ul class="list">
         {% for d in docs %}
-        <li><span class="dot auto"></span><div class="grow"><a href="/documente/{{ d.id }}"><b>{{ d.title }}</b></a><div class="meta">{{ d.kind|capitalize }} · generat {{ d.created_at }}{% if d.recipient %} · trimis la {{ d.recipient }}{% endif %}</div></div>
+        <li><span class="dot auto"></span><div class="grow"><a href="/documente/{{ d.id }}"><b>{{ d.title }}</b></a><div class="meta">{{ _(d.kind|capitalize) }} · {{ _('generat') }} {{ d.created_at }}{% if d.recipient %} · {{ _('trimis la') }} {{ d.recipient }}{% endif %}</div></div>
           <a class="btn secondary small" href="/documente/{{ d.id }}/word">{{ icon('download') }}Word</a></li>
         {% endfor %}
       </ul>
-      {% else %}<div class="empty">Niciun document încă.</div>{% endif %}
+      {% else %}<div class="empty">{{ _('Niciun document încă.') }}</div>{% endif %}
     </section>
   </div>
 
   <div>
     <section class="card">
-      <h2>Date</h2>
+      <div class="card-head"><h2>{{ _('Date') }}</h2>{% if v.role == 'director' %}<a class="btn secondary small" href="/angajati/{{ e.id }}/editeaza">{{ icon('edit') }}{{ _('Modifică') }}</a>{% endif %}</div>
       <table class="small">
-        <tr><td class="muted">Email</td><td>{{ e.email }}</td></tr>
-        <tr><td class="muted">Telefon</td><td>{{ e.phone or '—' }}</td></tr>
+        <tr><td class="muted">{{ _('Email') }}</td><td>{{ e.email }}</td></tr>
+        <tr><td class="muted">{{ _('Telefon') }}</td><td>{{ e.phone or '—' }}</td></tr>
         <tr><td class="muted">IDNP</td><td>{{ mask(e.idnp) }}</td></tr>
-        <tr><td class="muted">Șef direct</td><td>{{ e.manager or '—' }}</td></tr>
-        <tr><td class="muted">Angajat din</td><td>{{ e.hire_date|data }}</td></tr>
-        {% if v.role != 'angajat' or v.person.id == e.id %}<tr><td class="muted">Salariu</td><td>{{ e.salary|lei }} lei</td></tr>{% endif %}
+        <tr><td class="muted">{{ _('Șef direct') }}</td><td>{{ e.manager or '—' }}</td></tr>
+        <tr><td class="muted">{{ _('Angajat din') }}</td><td>{{ e.hire_date|data }}</td></tr>
+        {% if can_see_salary %}<tr><td class="muted">{{ _('Salariu') }}</td><td>{{ e.salary|lei }} lei</td></tr>{% endif %}
+        {% if user and (v.role == 'director' or v.person.id == e.id) %}<tr><td class="muted">{{ _('Utilizator') }}</td><td><span class="kbd">{{ user.username }}</span>{% if user.telegram_chat_id %} · Telegram ✓{% endif %}</td></tr>{% endif %}
       </table>
+      {% if v.role == 'director' and e.status != 'plecat' %}
+      <form method="post" action="/angajati/{{ e.id }}/parola" style="margin-top: 10px" onsubmit="return confirm('{{ _('Generezi o parolă temporară nouă?') }}')"><button class="btn secondary small">{{ icon('key') }}{{ _('Resetează parola') }}</button></form>
+      {% endif %}
     </section>
     <section class="card">
-      <h2>Concediu {{ bal.year }}</h2>
-      <div class="score-big">{{ bal.left }}<span class="muted" style="font-size: 16px"> zile rămase</span></div>
-      <p class="small muted" style="margin-top: 6px">Din {{ bal.entitled }} cuvenite, {{ bal.used }} folosite sau cerute. În {{ bal_next.year }}: {{ bal_next.left }} din {{ bal_next.entitled }} zile.</p>
-      {% for l in leaves[:5] %}
-      <div class="task"><div class="text">{{ l.start|data }} – {{ l.end|data }}<div class="small muted">{{ LEAVE_KINDS[l.kind] }} · {{ l.days }} zile</div></div>{{ leave_status(l.status) }}</div>
+      <h2>{{ _('Concediu') }} {{ bal.year }}</h2>
+      <div class="score-big">{{ bal.left }}<span class="muted" style="font-size: 16px"> {{ _('zile rămase') }}</span></div>
+      <p class="small muted" style="margin-top: 6px">{{ _('Din {e} cuvenite, {u} folosite sau cerute. În {y}: {l} din {n} zile.', e=bal.entitled, u=bal.used, y=bal_next.year, l=bal_next.left, n=bal_next.entitled) }}</p>
+      {% for l in leaves[:6] %}
+      <div class="task"><div class="text">{{ l.start|data }} – {{ l.end|data }}<div class="small muted">{{ _(LEAVE_KINDS[l.kind]) }} · {{ l.days }} {{ _('zile') }}</div></div>{{ leave_status(l.status) }}</div>
       {% endfor %}
     </section>
-    {% if e.status == 'activ' and v.role != 'angajat' %}
-    <section class="card"><h2>Pleacă din firmă?</h2><p class="small muted">Introduci motivul și ultima zi; restul se face automat.</p>
-      <a class="btn secondary" href="/plecari?angajat={{ e.id }}">{{ icon('exit') }}Înregistrează plecarea</a></section>
+    {% if e.status == 'activ' and v.role != 'angajat' and v.person.id != e.id %}
+    <section class="card"><h2>{{ _('Pleacă din firmă?') }}</h2><p class="small muted">{{ _('Introduci motivul și ultima zi; restul se face automat.') }}</p>
+      <a class="btn secondary" href="/plecari?angajat={{ e.id }}">{{ icon('exit') }}{{ _('Înregistrează plecarea') }}</a></section>
     {% endif %}
   </div>
 </div>

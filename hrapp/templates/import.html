@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon with context %}
+{% block title %}{{ _('Import din Excel') }}{% endblock %}
+{% block head %}<h1>{{ _('Import din Excel') }}</h1><p>{{ _('Aduci toți angajații dintr-un tabel. Fiecare primește fișă și cont; rândurile greșite sunt explicate, nu ignorate.') }}</p>{% endblock %}
+{% block content %}
+<div class="grid two">
+  <section class="card">
+    <h2>{{ _('1. Descarcă șablonul') }}</h2>
+    <p class="small muted">{{ _('Coloane') }}: {{ columns|join(', ') }}.</p>
+    <a class="btn secondary" href="/import/sablon.xlsx">{{ icon('download') }}{{ _('Șablonul Excel') }}</a>
+    <h2 style="margin-top: 20px">{{ _('2. Încarcă fișierul completat') }}</h2>
+    <form class="stack" method="post" action="/import" enctype="multipart/form-data">
+      <input type="file" name="file" accept=".xlsx,.csv" required>
+      <button class="btn">{{ icon('upload') }}{{ _('Importă') }}</button>
+    </form>
+    <p class="small muted" style="margin-top: 10px">{{ _('Merge și CSV (separat prin virgulă sau punct și virgulă). Angajații cu un email deja existent sunt săriți.') }}</p>
+  </section>
+  <section class="card">
+    <h2>{{ _('Rezultat') }}</h2>
+    {% if report %}
+    <ul class="checks">
+      <li class="y">{{ icon('check') }}<span>{{ _('Adăugați') }}: <b>{{ report.added|length }}</b></span></li>
+      {% for s in report.skipped %}<li>{{ icon('x') }}<span>{{ s }}</span></li>{% endfor %}
+      {% for e in report.errors %}<li class="n">{{ icon('alert') }}<span>{{ e }}</span></li>{% endfor %}
+    </ul>
+    {% if report.accounts %}
+    <h3 style="margin-top: 14px">{{ _('Conturile create (parolele se văd o singură dată)') }}</h3>
+    <table class="small"><thead><tr><th>{{ _('Nume') }}</th><th>{{ _('Utilizator') }}</th><th>{{ _('Parolă temporară') }}</th></tr></thead>
+      <tbody>{% for n, u, p in report.accounts %}<tr><td>{{ n }}</td><td class="kbd">{{ u }}</td><td class="kbd">{{ p }}</td></tr>{% endfor %}</tbody></table>
+    {% endif %}
+    {% else %}<div class="empty">{{ _('Aici apare raportul după import.') }}</div>{% endif %}
+  </section>
+</div>
+{% endblock %}

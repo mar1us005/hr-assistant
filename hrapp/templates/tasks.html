@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon with context %}
+{% block title %}{{ _('Sarcinile mele') }}{% endblock %}
+{% block head %}<h1>{{ _('Sarcinile mele') }}</h1><p>{{ _('Ce ți-a dat aplicația de făcut, cu termen. Bifezi când e gata.') }}</p>{% endblock %}
+{% block content %}
+<section class="card">
+  {% for t in items %}
+  <div class="task">
+    <form method="post" action="/sarcini/{{ t.task_id }}/gata"><input type="hidden" name="next_url" value="/sarcini"><button class="check" title="{{ _('Marchează ca gata') }}"></button></form>
+    <div class="text"><a href="{{ t.link }}" style="color: inherit"><b>{{ _(t.title) }}</b></a><div class="small muted">{{ t.detail }}</div></div>
+    {% if t.due %}<span class="when {{ 'late' if t.late }}">{{ _('până') }} {{ t.due|data }}</span>{% endif %}
+  </div>
+  {% else %}<div class="empty">{{ _('Nicio sarcină deschisă.') }}</div>{% endfor %}
+</section>
+{% endblock %}

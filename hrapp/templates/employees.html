@@ -1,17 +1,22 @@
 {% extends "base.html" %}
-{% from "_ui.html" import icon %}
-{% block title %}Angajați{% endblock %}
-{% block head %}<h1>Angajați</h1><p>{% if v.role == 'sef' %}Departamentul {{ v.person.department }}.{% else %}Toată firma.{% endif %} Soldul de concediu se calculează automat.</p>{% endblock %}
+{% from "_ui.html" import icon with context %}
+{% block title %}{{ _('Angajați') }}{% endblock %}
+{% block head %}<h1>{{ _('Angajați') }}</h1><p>{% if v.role == 'sef' %}{{ _('Departamentul') }} {{ v.person.department }}.{% else %}{{ _('Toată firma.') }}{% endif %} {{ _('Soldul de concediu se calculează automat.') }}</p>{% endblock %}
 {% block content %}
+<div class="actions" style="margin-bottom: 14px">
+  <a class="btn small {{ '' if arata != 'toti' else 'secondary' }}" href="/angajati">{{ _('Activi') }}</a>
+  <a class="btn small {{ '' if arata == 'toti' else 'secondary' }}" href="/angajati?arata=toti">{{ _('Toți, inclusiv plecați') }}</a>
+  {% if v.role == 'director' %}<a class="btn secondary small" href="/import">{{ icon('upload') }}{{ _('Import din Excel') }}</a>{% endif %}
+</div>
 <section class="card">
   <table>
-    <thead><tr><th>Nume</th><th>Funcția</th><th>Departament</th><th>Șef</th><th>Angajat din</th><th class="num">Concediu rămas {{ today.year }}</th><th>Stare</th></tr></thead>
+    <thead><tr><th>{{ _('Nume') }}</th><th>{{ _('Funcția') }}</th><th>{{ _('Departament') }}</th><th>{{ _('Șef') }}</th><th>{{ _('Angajat din') }}</th><th class="num">{{ _('Concediu rămas') }} {{ today.year }}</th><th>{{ _('Stare') }}</th></tr></thead>
     <tbody>
     {% for e in employees %}
     <tr class="clickable" onclick="location='/angajati/{{ e.id }}'">
       <td><a href="/angajati/{{ e.id }}"><b>{{ e.name }}</b></a></td><td>{{ e.position }}</td><td>{{ e.department }}</td><td>{{ e.manager or '—' }}</td>
-      <td>{{ e.hire_date|data }}</td><td class="num">{{ balances[e.id].left }} / {{ balances[e.id].entitled }} zile</td>
-      <td>{% if e.status == 'activ' %}<span class="badge ok">Activ</span>{% elif e.status == 'nou' %}<span class="badge auto">Începe {{ e.hire_date|data }}</span>{% elif e.status == 'pleacă' %}<span class="badge om">Pleacă {{ e.last_day|data }}</span>{% else %}<span class="badge grey">Plecat</span>{% endif %}</td>
+      <td>{{ e.hire_date|data }}</td><td class="num">{{ balances[e.id].left }} / {{ balances[e.id].entitled }}</td>
+      <td>{% if e.status == 'activ' %}<span class="badge ok">{{ _('Activ') }}</span>{% elif e.status == 'nou' %}<span class="badge auto">{{ _('Începe') }} {{ e.hire_date|data }}</span>{% elif e.status == 'pleacă' %}<span class="badge om">{{ _('Pleacă') }} {{ e.last_day|data }}</span>{% else %}<span class="badge grey">{{ _('Plecat') }}</span>{% endif %}</td>
     </tr>
     {% endfor %}
     </tbody>

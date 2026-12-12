@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon with context %}
+{% block title %}{{ _('Întreabă HR') }}{% endblock %}
+{% block head %}<h1>{{ _('Întreabă HR') }}</h1><p>{{ _('Răspunde din datele tale și din regulamentul firmei, oricând, în română sau rusă.') }}</p>{% endblock %}
+{% block content %}
+<section class="card">
+  <div class="chat" id="chat">
+    {% if not rows %}<div class="bubble asistent">{{ _('Bună, {n}! Întreabă-mă despre concediu, zilele libere, ce faci când ești bolnav sau cum pleci din firmă.', n=v.name.split()[0]) }}</div>{% endif %}
+    {% for m in rows %}
+    <div class="bubble {{ m.who }}" {% if loop.last %}id="ultim"{% endif %}>{{ m.text }}{% if m.who == 'asistent' %}<small>{{ _('Răspuns din') }}: {{ _(m.source or 'reguli') }}</small>{% endif %}</div>
+    {% endfor %}
+  </div>
+  <form method="post" action="/intreaba" class="actions" style="margin-top: 14px">
+    <input name="question" id="q" placeholder="{{ _('Scrie întrebarea…') }}" required maxlength="800" style="flex: 1" autocomplete="off">
+    <button class="btn">{{ icon('chat') }}{{ _('Întreabă') }}</button>
+  </form>
+  <div class="suggest">{% for s in suggestions %}<button type="button" onclick="document.getElementById('q').value=this.textContent;document.getElementById('q').form.submit()">{{ _(s) }}</button>{% endfor %}</div>
+  <p class="small muted" style="margin-top: 12px">{{ _('Asistentul vede doar datele tale, nu pe ale colegilor. Pentru decizii, întreabă șeful.') }}</p>
+</section>
+<script>const c = document.getElementById('chat'); c.scrollTop = c.scrollHeight;</script>
+{% endblock %}

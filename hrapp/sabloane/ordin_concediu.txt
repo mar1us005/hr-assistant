@@ -1,4 +1,4 @@
-ORDIN nr. ${numar}-c (PROIECT)
+ORDIN nr. ${numar} (PROIECT)
 cu privire la acordarea concediului
 
 ${oras}, ${data_doc}

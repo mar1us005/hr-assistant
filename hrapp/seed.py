@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from datetime import date
 
-from . import db, services
+from . import auth, db, services
 
 EMPLOYEES = [
     # name, position, department, manager (index), salary, hire date
@@ -52,8 +52,16 @@ Folosesc Excel și 1C. Nu am lucrat cu CRM, dar învăț repede. Disponibilă fu
 ]
 
 
+def ensure_users(conn) -> None:
+    """Fiecare angajat activ are cont. În datele de test, parola tuturor e auth.DEMO_PASSWORD."""
+    for e in conn.execute("SELECT id FROM employees WHERE status != 'plecat' AND id NOT IN (SELECT employee_id FROM users)").fetchall():
+        auth.create_user(conn, e["id"], auth.DEMO_PASSWORD, must_change=False)
+    conn.commit()
+
+
 def seed(conn) -> None:
     if conn.execute("SELECT COUNT(*) FROM employees").fetchone()[0]:
+        ensure_users(conn)
         return
     ids = []
     for i, (name, position, department, manager, salary, hired) in enumerate(EMPLOYEES):
@@ -82,6 +90,7 @@ def seed(conn) -> None:
     conn.execute("INSERT INTO jobs (title, department, manager_id, requirements, salary, created_at) VALUES (?, ?, ?, ?, ?, ?)",
                  ("Programator junior", "IT", ids[1], DEV_JOB, 16000, created))
     conn.commit()
+    ensure_users(conn)
     for name, email, phone, cv in CANDIDATES:
         services.add_candidate(conn, support, name, email, phone, cv)
     db.log(conn, "auto", "sistem", "Aplicația a pornit cu datele firmei de test Atelier Nord SRL.")

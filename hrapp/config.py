@@ -23,6 +23,7 @@ class Settings:
     keep_candidates_months: int
     ai: dict
     keep_backups_days: int
+    demo_logins: bool
     holidays: frozenset[date]
 
 
@@ -58,5 +59,6 @@ def settings() -> Settings:
         keep_candidates_months=raw["candidati"]["pastrare_date_luni"],
         ai=raw["ai"],
         keep_backups_days=raw["backup"]["pastreaza_zile"],
+        demo_logins=raw.get("demo", {}).get("conturi_pe_login", False),
         holidays=frozenset(date.fromisoformat(d) for d in raw["sarbatori"]["zile"]),
     )

@@ -18,6 +18,16 @@ EXIT_REASONS = {
 }
 
 
+EXIT_CATEGORIES = {
+    "salariu": "Salariul",
+    "sef_echipa": "Relația cu șeful sau echipa",
+    "dezvoltare": "Lipsa de creștere profesională",
+    "program": "Programul sau volumul de muncă",
+    "personal": "Motive personale (mutare, familie, studii)",
+    "alt": "Alt motiv",
+}
+
+
 def leave_days(start: date, end: date, holidays=None) -> int:
     """Zile calendaristice de concediu, fără sărbătorile nelucrătoare (art. 113)."""
     if end < start:

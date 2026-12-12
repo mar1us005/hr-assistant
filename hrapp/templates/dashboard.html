@@ -1,48 +1,39 @@
 {% extends "base.html" %}
-{% from "_ui.html" import icon, who %}
-{% block title %}Panou{% endblock %}
-{% block head %}<h1>Bună, {{ v.name.split()[0] }}</h1><p>Aplicația face munca de rutină. Aici vezi ce a făcut singură și ce mai așteaptă de la oameni.</p>{% endblock %}
+{% from "_ui.html" import icon with context %}
+{% block title %}{{ _('Panou') }}{% endblock %}
+{% block head %}<h1>{{ _('Bună, {n}', n=v.name.split()[0]) }}</h1><p>{{ _('Aplicația face munca de rutină. Aici vezi ce a făcut singură și ce mai așteaptă de la oameni.') }}</p>{% endblock %}
 {% block content %}
 <div class="stats">
-  <div class="stat"><b>{{ stats.active }}</b><span>angajați</span></div>
-  <div class="stat"><b>{{ stats.candidates }}</b><span>candidați de decis</span></div>
-  <div class="stat"><b>{{ stats.leaves }}</b><span>cereri de concediu la șef</span></div>
-  <div class="stat"><b>{{ stats.docs }}</b><span>documente generate automat</span></div>
+  <div class="stat"><b>{{ stats.active }}</b><span>{{ _('angajați') }}</span></div>
+  <div class="stat"><b>{{ stats.candidates }}</b><span>{{ _('candidați în lucru') }}</span></div>
+  <div class="stat"><b>{{ stats.away }}</b><span>{{ _('în concediu azi') }}</span></div>
+  <div class="stat"><b>{{ stats.docs }}</b><span>{{ _('documente generate automat') }}</span></div>
 </div>
-
 <div class="grid two">
   <section class="card">
     <div class="split-head"><div class="icon om">{{ icon('person') }}</div>
-      <div><h2>Așteaptă un om ({{ items|length }})</h2><p>Decizii, semnături și lucruri fizice. Doar asta mai rămâne de făcut de mână.</p></div></div>
+      <div><h2>{{ _('Așteaptă un om') }} ({{ items|length }})</h2><p>{{ _('Decizii, semnături și lucruri fizice. Doar asta mai rămâne de făcut de mână.') }}</p></div></div>
     {% if items %}
     <ul class="list">
       {% for i in items %}
-      <li>
-        <span class="dot om"></span>
-        <div class="grow">
-          <a href="{{ i.link }}"><b>{{ i.title }}</b></a>
-          <div class="meta">{{ i.detail }}{% if i.who %} · <b>{{ i.who }}</b>{% endif %}</div>
-        </div>
-        <div class="when">{% if i.due %}până {{ i.due|data }}{% endif %}</div>
-      </li>
+      <li><span class="dot om"></span>
+        <div class="grow"><a href="{{ i.link }}"><b>{{ _(i.title) }}</b></a><div class="meta">{{ i.detail }}{% if i.who %} · <b>{{ _(i.who) }}</b>{% endif %}</div></div>
+        <div class="when {{ 'late' if i.late }}">{% if i.due %}{{ _('până') }} {{ i.due|data }}{% endif %}</div></li>
       {% endfor %}
     </ul>
-    {% else %}<div class="empty">Nimic nu așteaptă. Totul e la zi.</div>{% endif %}
+    {% else %}<div class="empty">{{ _('Nimic nu așteaptă. Totul e la zi.') }}</div>{% endif %}
   </section>
-
   <section class="card">
     <div class="split-head"><div class="icon auto">{{ icon('bot') }}</div>
-      <div><h2>A făcut aplicația singură</h2><p>{{ stats.auto_total }} acțiuni automate până acum, față de {{ stats.human_total }} făcute de oameni.</p></div></div>
+      <div><h2>{{ _('A făcut aplicația singură') }}</h2><p>{{ _('{a} acțiuni automate până acum, față de {h} făcute de oameni.', a=stats.auto_total, h=stats.human_total) }}</p></div></div>
     <ul class="list">
       {% for a in auto %}
-      <li>
-        <span class="dot auto"></span>
+      <li><span class="dot auto"></span>
         <div class="grow">{% if a.link %}<a href="{{ a.link }}" style="color: inherit">{{ a.text }}</a>{% else %}{{ a.text }}{% endif %}
-          <div class="meta">{{ a.process|capitalize }} · {{ a.at[11:] }}{% if a.at[:10] != today.isoformat() %}, {{ a.at[:10]|data }}{% endif %}</div></div>
-      </li>
+          <div class="meta">{{ _(a.process|capitalize) }} · {{ a.at[11:] }}{% if a.at[:10] != today.isoformat() %}, {{ a.at[:10]|data }}{% endif %}</div></div></li>
       {% endfor %}
     </ul>
-    {% if v.role == 'director' %}<p class="small" style="margin: 12px 0 0"><a href="/jurnal">Tot jurnalul →</a></p>{% endif %}
+    {% if v.role == 'director' %}<p class="small" style="margin: 12px 0 0"><a href="/jurnal">{{ _('Tot jurnalul') }} →</a></p>{% endif %}
   </section>
 </div>
 {% endblock %}

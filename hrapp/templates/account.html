@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon with context %}
+{% block title %}{{ _('Contul meu') }}{% endblock %}
+{% block head %}<h1>{{ _('Contul meu') }}</h1><p>{{ v.name }} · {{ _('utilizator') }} <span class="kbd">{{ v.username }}</span></p>{% endblock %}
+{% block content %}
+{% if first %}<div class="flash ok">{{ icon('key') }}<span>{{ _('Bun venit! Alege-ți o parolă nouă ca să continui.') }}</span></div>{% endif %}
+<div class="grid two">
+  <section class="card">
+    <h2>{{ _('Schimbă parola') }}</h2>
+    <form class="stack" method="post" action="/cont/parola">
+      <div class="field"><label>{{ _('Parola actuală') }}</label><input type="password" name="current" required autocomplete="current-password"></div>
+      <div class="field"><label>{{ _('Parola nouă') }}</label><input type="password" name="new" minlength="8" required autocomplete="new-password">
+        <div class="hint">{{ _('Cel puțin 8 caractere.') }}</div></div>
+      <div class="field"><label>{{ _('Repetă parola nouă') }}</label><input type="password" name="repeat" minlength="8" required autocomplete="new-password"></div>
+      <button class="btn">{{ icon('key') }}{{ _('Salvează parola') }}</button>
+    </form>
+  </section>
+  <section class="card">
+    <h2>{{ _('Telegram') }}</h2>
+    {% if v.telegram %}
+    <p><span class="badge ok">{{ icon('check') }}{{ _('Conectat') }}</span></p>
+    <p class="small muted">{{ _('Primești notificările și pe Telegram. Acolo poți cere concediu (/concediu), vedea zilele rămase (/zile) și pune orice întrebare.') }}</p>
+    {% else %}
+    <p class="small muted">{{ _('Leagă-ți contul ca să primești notificările pe telefon și să ceri concediu direct din Telegram.') }}</p>
+    {% if code %}
+    <ol>
+      <li>{{ _('Deschide botul firmei în Telegram.') }}</li>
+      <li>{{ _('Trimite-i mesajul:') }} <span class="kbd">/start {{ code }}</span></li>
+    </ol>
+    {% else %}
+    <form method="post" action="/cont/telegram"><button class="btn secondary">{{ _('Primește codul de legătură') }}</button></form>
+    {% endif %}
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

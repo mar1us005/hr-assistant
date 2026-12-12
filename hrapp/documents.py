@@ -2,7 +2,8 @@
 from __future__ import annotations
 
 import io
-from datetime import date
+import uuid
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from string import Template
 
@@ -53,3 +54,20 @@ def to_docx(title: str, body: str) -> bytes:
     buffer = io.BytesIO()
     doc.save(buffer)
     return buffer.getvalue()
+
+
+
+def _ics_text(value: str) -> str:
+    return value.replace("\\", "\\\\").replace(",", "\\,").replace(";", "\\;").replace("\n", "\\n")
+
+
+def ics_event(title: str, start: datetime, minutes: int, place: str, description: str) -> str:
+    """Invitație de calendar (.ics) care se deschide în Outlook, Google Calendar sau pe telefon."""
+    stamp = "%Y%m%dT%H%M%S"
+    end = start + timedelta(minutes=minutes)
+    return "\r\n".join([
+        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Asistent HR//RO", "METHOD:REQUEST", "BEGIN:VEVENT",
+        f"UID:{uuid.uuid4()}@asistent-hr", f"DTSTAMP:{datetime.now().strftime(stamp)}",
+        f"DTSTART;TZID=Europe/Chisinau:{start.strftime(stamp)}", f"DTEND;TZID=Europe/Chisinau:{end.strftime(stamp)}",
+        f"SUMMARY:{_ics_text(title)}", f"LOCATION:{_ics_text(place)}", f"DESCRIPTION:{_ics_text(description)}",
+        "END:VEVENT", "END:VCALENDAR", ""])

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon with context %}
+{% block title %}{{ _('Rapoarte') }}{% endblock %}
+{% block head %}<h1>{{ _('Rapoarte') }}</h1><p>{{ _('Oameni, concedii, angajări și plecări, plus cât din muncă face aplicația singură.') }}</p>{% endblock %}
+{% block content %}
+<div class="stats">
+  <div class="stat"><b>{{ r.active }}</b><span>{{ _('angajați acum') }}</span></div>
+  <div class="stat"><b>{{ r.turnover }}%</b><span>{{ _('fluctuație în ultimele 12 luni ({n} plecări)', n=r.left) }}</span></div>
+  <div class="stat"><b>{{ r.auto_leave_share }}%</b><span>{{ _('concedii aprobate automat') }}</span></div>
+  <div class="stat"><b>{{ r.auto_share }}%</b><span>{{ _('din acțiuni făcute de aplicație') }}</span></div>
+</div>
+<div class="grid two">
+  <section class="card">
+    <h2>{{ _('Oameni pe departamente') }}</h2>
+    {% set top = (r.by_department|map(attribute='n')|max) if r.by_department else 1 %}
+    <div class="bars">{% for d in r.by_department %}<div class="row2"><span>{{ d.department }}</span><div class="track"><i style="width: {{ 100 * d.n / top }}%"></i></div><b class="num">{{ d.n }}</b></div>{% endfor %}</div>
+  </section>
+  <section class="card">
+    <h2>{{ _('Zile de concediu folosite în {y}', y=today.year) }}</h2>
+    {% if r.leave_days %}{% set top = r.leave_days|map(attribute='d')|max %}
+    <div class="bars">{% for d in r.leave_days %}<div class="row2"><span>{{ d.department }}</span><div class="track"><i style="width: {{ 100 * d.d / (top or 1) }}%"></i></div><b class="num">{{ d.d }}</b></div>{% endfor %}</div>
+    {% else %}<div class="empty">{{ _('Încă nimic anul acesta.') }}</div>{% endif %}
+  </section>
+  <section class="card">
+    <h2>{{ _('Cine face munca') }}</h2>
+    <div class="bars">
+      <div class="row2"><span>{{ _('Aplicația, automat') }}</span><div class="track"><i class="auto" style="width: {{ r.auto_share }}%"></i></div><b class="num">{{ r.auto_actions }}</b></div>
+      <div class="row2"><span>{{ _('Oamenii') }}</span><div class="track"><i class="om" style="width: {{ 100 - r.auto_share }}%"></i></div><b class="num">{{ r.human_actions }}</b></div>
+      <div class="row2"><span>{{ _('Concedii aprobate automat') }}</span><div class="track"><i class="auto" style="width: {{ r.auto_leave_share }}%"></i></div><b class="num">{{ r.auto_leaves }}</b></div>
+      <div class="row2"><span>{{ _('Concedii decise de șef') }}</span><div class="track"><i class="om" style="width: {{ 100 - r.auto_leave_share }}%"></i></div><b class="num">{{ r.manual_leaves }}</b></div>
+    </div>
+    <p class="small muted" style="margin-top: 10px">{{ _('{d} documente generate automat.', d=r.documents) }}</p>
+  </section>
+  <section class="card">
+    <h2>{{ _('Angajări') }}</h2>
+    <table>
+      <tr><td>{{ _('Angajați în ultimele 12 luni') }}</td><td class="num"><b>{{ r.hired }}</b></td></tr>
+      <tr><td>{{ _('CV-uri evaluate') }}</td><td class="num"><b>{{ r.candidates }}</b></td></tr>
+      <tr><td>{{ _('Zile în medie de la deschiderea postului la angajare') }}</td><td class="num"><b>{{ r.days_to_hire if r.days_to_hire is not none else '—' }}</b></td></tr>
+    </table>
+  </section>
+</div>
+<section class="card">
+  <div class="card-head"><h2>{{ _('De ce pleacă oamenii') }}</h2>
+    <form method="post" action="/rapoarte/plecari"><button class="btn secondary small">{{ icon('spark') }}{{ _('Analizează discuțiile de plecare') }}</button></form></div>
+  {% if exits.counts %}{% set top = exits.counts.values()|max %}
+  <div class="bars">{% for key, n in exits.counts.items() %}<div class="row2"><span>{{ _(EXIT_CATEGORIES[key]) }}</span><div class="track"><i class="om" style="width: {{ 100 * n / top }}%"></i></div><b class="num">{{ n }}</b></div>{% endfor %}</div>
+  {% else %}<p class="muted">{{ _('Încă nu există discuții de plecare notate. Se notează din fișa angajatului care pleacă.') }}</p>{% endif %}
+  {% if insights %}<div class="note" style="margin-top: 14px; white-space: pre-wrap"><b>{{ _('Concluzii') }} ({{ _(insights_source) }}):</b>
+{{ insights }}</div>{% endif %}
+</section>
+{% endblock %}

@@ -1,72 +1,69 @@
 {% extends "base.html" %}
-{% from "_ui.html" import icon, leave_status, checks %}
-{% block title %}Concedii{% endblock %}
-{% block head %}<h1>Concedii</h1><p>Angajatul cere, aplicația numără zilele și verifică regulile. Dacă totul e în regulă, aprobă singură; dacă nu, trimite la șef cu motivul.</p>{% endblock %}
+{% from "_ui.html" import icon, leave_status, checks with context %}
+{% block title %}{{ _('Concedii') }}{% endblock %}
+{% block head %}<h1>{{ _('Concedii') }}</h1><p>{{ _('Angajatul cere, aplicația numără zilele și verifică regulile. Dacă totul e în regulă, aprobă singură; dacă nu, trimite la șef cu motivul.') }}</p>{% endblock %}
 {% block content %}
-{% set new_id = request.query_params.get('nou') %}
-
 {% if v.role != 'angajat' %}
 <section class="card">
-  <div class="split-head"><div class="icon om">{{ icon('person') }}</div><div><h2>De decis de tine ({{ pending|length }})</h2><p>Doar cererile pe care regulile nu le pot aproba singure.</p></div></div>
+  <div class="split-head"><div class="icon om">{{ icon('person') }}</div><div><h2>{{ _('De decis de tine') }} ({{ pending|length }})</h2><p>{{ _('Doar cererile pe care regulile nu le pot aproba singure.') }}</p></div></div>
   {% for l in pending %}
   <div class="task" style="align-items: flex-start">
     <div class="text">
       <b>{{ l.name }}</b> · {{ l.position }}<br>
-      {{ LEAVE_KINDS[l.kind] }}, {{ l.start|data }} – {{ l.end|data }} · <b>{{ l.days }} zile</b>{% if l.note %} · „{{ l.note }}”{% endif %}
+      {{ _(LEAVE_KINDS[l.kind]) }}, {{ l.start|data }} – {{ l.end|data }} · <b>{{ l.days }} {{ _('zile') }}</b>{% if l.note %} · „{{ l.note }}”{% endif %}
       {{ checks(l.checks|json, l.reasons|json) }}
     </div>
-    <form method="post" action="/concedii/{{ l.id }}/decizie" class="actions" style="flex-direction: column; align-items: stretch; min-width: 200px">
-      <input name="comment" placeholder="Comentariu (opțional)">
+    <form method="post" action="/concedii/{{ l.id }}/decizie" style="display: grid; gap: 8px; min-width: 210px">
+      <input name="comment" placeholder="{{ _('Comentariu (opțional)') }}">
       <div class="actions">
-        <button class="btn ok small" name="approve" value="1">{{ icon('check') }}Aprobă</button>
-        <button class="btn bad small" name="approve" value="0">{{ icon('x') }}Respinge</button>
+        <button class="btn ok small" name="approve" value="1">{{ icon('check') }}{{ _('Aprobă') }}</button>
+        <button class="btn bad small" name="approve" value="0">{{ icon('x') }}{{ _('Respinge') }}</button>
       </div>
     </form>
   </div>
-  {% else %}<div class="empty">Nicio cerere nu așteaptă decizia ta.</div>{% endfor %}
+  {% else %}<div class="empty">{{ _('Nicio cerere nu așteaptă decizia ta.') }}</div>{% endfor %}
 </section>
 {% endif %}
 
 <div class="grid side" style="margin-top: 16px">
   <section class="card">
-    {% if v.role != 'angajat' %}<details class="box"><summary>Cere concediu{% if v.role == 'director' %} pentru tine sau pentru un angajat{% else %} pentru tine{% endif %}</summary>{% else %}
-    <h2>Cere concediu</h2>{% endif %}
-    <p class="small muted">Zile rămase pentru {{ v.name }}: {% for b in balances %}<b>{{ b.left }}</b> în {{ b.year }}{{ ', ' if not loop.last else '.' }}{% endfor %}</p>
+    {% if v.role != 'angajat' %}<details class="box"><summary>{{ _('Cere concediu pentru tine sau pentru un angajat') if v.role == 'director' else _('Cere concediu pentru tine') }}</summary>{% else %}<h2>{{ _('Cere concediu') }}</h2>{% endif %}
+    <p class="small muted">{{ _('Zile rămase') }}: {% for b in balances %}<b>{{ b.left }}</b> {{ _('în') }} {{ b.year }}{{ ', ' if not loop.last else '.' }}{% endfor %}</p>
     <form class="stack" method="post" action="/concedii">
       {% if v.role == 'director' %}
-      <div class="field"><label>Pentru</label><select name="employee_id">{% for p in people %}<option value="{{ p.id }}" {{ 'selected' if p.id == v.person.id }}>{{ p.name }}</option>{% endfor %}</select>
-        <div class="hint">Directoarea poate înregistra cererea în numele unui angajat.</div></div>
+      <div class="field"><label>{{ _('Pentru') }}</label><select name="employee_id">{% for p in people %}<option value="{{ p.id }}" {{ 'selected' if p.id == v.person.id }}>{{ p.name }}</option>{% endfor %}</select></div>
       {% endif %}
-      <div class="field"><label>Tipul</label><select name="kind">{% for key, label in LEAVE_KINDS.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select></div>
+      <div class="field"><label>{{ _('Tipul') }}</label><select name="kind">{% for key, label in LEAVE_KINDS.items() %}<option value="{{ key }}">{{ _(label) }}</option>{% endfor %}</select></div>
       <div class="row">
-        <div class="field"><label>De la</label><input type="date" name="start" value="{{ default_start.isoformat() }}" required></div>
-        <div class="field"><label>Până la (inclusiv)</label><input type="date" name="end" value="{{ default_end.isoformat() }}" required></div>
+        <div class="field"><label>{{ _('De la') }}</label><input type="date" name="start" value="{{ default_start.isoformat() }}" required></div>
+        <div class="field"><label>{{ _('Până la (inclusiv)') }}</label><input type="date" name="end" value="{{ default_end.isoformat() }}" required></div>
       </div>
-      <div class="field"><label>Mesaj pentru șef (opțional)</label><input name="note"></div>
-      <div class="note">Se numără zilele calendaristice, fără sărbătorile legale. Cererea se face cu cel puțin {{ s.leave_notice_days }} zile înainte.</div>
-      <button class="btn">{{ icon('sun') }}Trimite cererea</button>
+      <div class="field"><label>{{ _('Mesaj pentru șef (opțional)') }}</label><input name="note" maxlength="300"></div>
+      <div class="note">{{ _('Se numără zilele calendaristice, fără sărbătorile legale. Cererea se face cu cel puțin {n} zile înainte.', n=s.leave_notice_days) }}</div>
+      <button class="btn">{{ icon('sun') }}{{ _('Trimite cererea') }}</button>
     </form>
     {% if v.role != 'angajat' %}</details>{% endif %}
+    <p class="small muted" style="margin: 12px 0 0">{{ _('Poți cere concediu și din Telegram, după ce îți legi contul la „Contul meu”.') }}</p>
   </section>
 
   <section class="card">
-    {% if v.role == 'angajat' %}
-    <h2>Cererile mele</h2>
-    {% set rows = mine %}
-    {% else %}
-    <h2>Cereri recente{% if v.role == 'sef' %} în departament{% endif %}</h2>
-    {% set rows = recent %}
-    {% endif %}
+    {% if v.role == 'angajat' %}<h2>{{ _('Cererile mele') }}</h2>{% set rows = mine %}
+    {% else %}<h2>{{ _('Cereri recente') }}{% if v.role == 'sef' %} {{ _('în departament') }}{% endif %}</h2>{% set rows = recent %}{% endif %}
     {% for l in rows %}
-    <div class="task" style="align-items: flex-start; {{ 'background: #f7f9ff; margin: 0 -10px; padding: 10px;' if new_id and new_id|int == l.id }}">
+    <div class="task" style="align-items: flex-start; {{ 'background: #f7f9ff; margin: 0 -10px; padding: 10px;' if new_id == l.id }}">
       <div class="text">
-        {% if v.role != 'angajat' %}<b>{{ l.name }}</b> · {% endif %}{{ l.start|data }} – {{ l.end|data }} · {{ l.days }} zile
-        <div class="small muted">{{ LEAVE_KINDS[l.kind] }}{% if l.decided_by %} · decis de {{ l.decided_by }}{% endif %}</div>
+        {% if v.role != 'angajat' %}<b>{{ l.name }}</b> · {% endif %}{{ l.start|data }} – {{ l.end|data }} · {{ l.days }} {{ _('zile') }}
+        <div class="small muted">{{ _(LEAVE_KINDS[l.kind]) }}{% if l.decided_by %} · {{ _('decis de') }} {{ _(l.decided_by) }}{% endif %}</div>
         {% if l.checks|json or l.reasons|json %}{{ checks(l.checks|json, l.reasons|json) }}{% endif %}
       </div>
-      {{ leave_status(l.status) }}
+      <div style="display: grid; gap: 6px; justify-items: end">
+        {{ leave_status(l.status) }}
+        {% if l.employee_id == v.person.id and l.status in ('aprobat automat', 'aprobat', 'la șef') and l.start > today.isoformat() %}
+        <form method="post" action="/concedii/{{ l.id }}/retrage" onsubmit="return confirm('{{ _('Retragi cererea?') }}')"><button class="btn secondary small">{{ _('Retrage') }}</button></form>
+        {% endif %}
+      </div>
     </div>
-    {% else %}<div class="empty">Nicio cerere.</div>{% endfor %}
+    {% else %}<div class="empty">{{ _('Nicio cerere.') }}</div>{% endfor %}
   </section>
 </div>
 {% endblock %}

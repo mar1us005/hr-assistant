@@ -10,6 +10,8 @@ Ne bucurăm că vii alături de noi ca ${functie} în departamentul ${departamen
 - faci instruirea de securitate și sănătate în muncă;
 - îl cunoști pe ${sef}, șeful tău direct, care te ajută în primele săptămâni.
 
+Contul tău în aplicația Asistent HR: utilizatorul ${utilizator}. Parola o primești în prima zi; din aplicație îți ceri concediul, îți vezi documentele și întrebi orice despre regulile firmei.
+
 Dacă ai întrebări până atunci, răspunde la acest email.
 
 Cu drag,

@@ -1,0 +1,50 @@
+{% from "_ui.html" import icon with context %}
+<!doctype html>
+<html lang="{{ lang }}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ _('Intrare') }} · {{ _('Asistent HR') }}</title><link rel="stylesheet" href="/static/style.css"></head>
+<body>
+<div class="login-wrap">
+  <section class="login-side">
+    <div class="brand" style="padding: 0"><div class="logo">HR</div><div><b>{{ _('Asistent HR') }}</b><span>{{ company.nume }}</span></div></div>
+    <h1>{{ _('Munca de rutină o face aplicația. Oamenii doar decid.') }}</h1>
+    <ul>
+      <li>{{ _('CV-urile se evaluează singure, documentele se scriu singure.') }}</li>
+      <li>{{ _('Concediile corecte se aprobă automat, după Codul muncii.') }}</li>
+      <li>{{ _('La plecare: calculul final, ordinul și lista de predare, gata într-un clic.') }}</li>
+    </ul>
+  </section>
+  <section class="login-main">
+    <div class="login-box">
+      <form method="post" action="/limba" class="lang" style="width: fit-content; margin: 0 0 18px auto">
+        <input type="hidden" name="next_url" value="/login">
+        <button name="limba" value="ro" class="{{ 'on' if lang == 'ro' }}">RO</button><button name="limba" value="ru" class="{{ 'on' if lang == 'ru' }}">RU</button>
+      </form>
+      <div class="card">
+        <h1 style="margin-bottom: 4px">{{ _('Intrare') }}</h1>
+        <p class="muted">{{ _('Cu utilizatorul și parola primite de la firmă.') }}</p>
+        {% if err %}<div class="flash err">{{ icon('alert') }}<span>{{ err }}</span></div>{% endif %}
+        <form class="stack" method="post" action="/login">
+          <input type="hidden" name="next" value="{{ next }}">
+          <div class="field"><label>{{ _('Utilizator') }}</label><input name="username" autocomplete="username" placeholder="prenume.nume" required autofocus></div>
+          <div class="field"><label>{{ _('Parolă') }}</label><input name="password" type="password" autocomplete="current-password" required></div>
+          <button class="btn">{{ _('Intră') }}</button>
+        </form>
+      </div>
+      {% if demo %}
+      <div class="card">
+        <h2 style="margin-bottom: 4px">{{ _('Conturi de test') }}</h2>
+        <p class="small muted">{{ _('Date fictive, pentru prezentare. Parola tuturor: {p}. Intrare dintr-un clic:', p=demo_password) }}</p>
+        <form method="post" action="/login/demo" class="demo-list">
+          {% for d in demo %}
+          <button name="employee_id" value="{{ d.id }}"><span><b>{{ d.name }}</b> <span class="muted small">· {{ d.position }}</span></span>
+            <span class="badge {{ 'auto' if d.role == 'director' else ('om' if d.role == 'sef' else 'grey') }}">{{ _({'director': 'Directoare', 'sef': 'Șef de departament', 'angajat': 'Angajat'}[d.role]) }}</span></button>
+          {% endfor %}
+        </form>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+</div>
+</body>
+</html>

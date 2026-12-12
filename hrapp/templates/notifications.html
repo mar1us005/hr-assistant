@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon with context %}
+{% block title %}{{ _('Notificări') }}{% endblock %}
+{% block head %}<h1>{{ _('Notificări') }}</h1><p>{{ _('Ce s-a întâmplat și te privește. Le primești și pe email sau Telegram, dacă sunt configurate.') }}</p>{% endblock %}
+{% block content %}
+<section class="card">
+  {% if rows %}
+  <ul class="list">
+    {% for n in rows %}
+    <li class="{{ 'unread' if not n.read }}"><span class="dot {{ 'om' if not n.read else 'auto' }}"></span>
+      <div class="grow"><a href="/notificari/{{ n.id }}" style="color: inherit">{{ n.text }}</a></div>
+      <span class="when">{{ n.created_at[:10]|data }} {{ n.created_at[11:] }}</span></li>
+    {% endfor %}
+  </ul>
+  {% else %}<div class="empty">{{ _('Nicio notificare.') }}</div>{% endif %}
+</section>
+{% endblock %}

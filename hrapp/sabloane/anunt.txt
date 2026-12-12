@@ -1,0 +1,13 @@
+${firma} angajează: ${job}
+
+Căutăm un coleg sau o colegă pentru departamentul ${departament}, în ${oras}.
+
+Ce așteptăm de la tine:
+${cerinte}
+
+Ce oferim:
+- salariu de la ${salariu} lei, plătit oficial;
+- contract pe durată nedeterminată, 28 de zile de concediu pe an;
+- o echipă care te ajută în primele săptămâni.
+
+Trimite CV-ul la ${email} cu subiectul „${job}”. Răspundem fiecărui candidat.

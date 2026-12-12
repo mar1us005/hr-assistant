@@ -29,6 +29,11 @@ model_gemini = "gemini-flash-latest"
 model_claude = "claude-haiku-5-5"
 model_openai = "gpt-4.1-mini"
 
+[demo]
+# true = pagina de login arată conturile de test cu intrare dintr-un clic (pentru prezentare).
+# Pentru folosire reală: false, și fiecare intră cu utilizatorul și parola lui.
+conturi_pe_login = true
+
 [backup]
 pastreaza_zile = 14
 

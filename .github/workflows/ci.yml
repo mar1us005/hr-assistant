@@ -26,4 +26,4 @@ jobs:
           docker run -d --name hr -p 8000:8000 hr-assistant
           for i in $(seq 1 30); do curl -fs http://localhost:8000/health && break; sleep 1; done
           docker logs hr
-          curl -fs http://localhost:8000/ | grep -q "Asistent HR"
+          curl -fs http://localhost:8000/login | grep -q "Asistent HR"

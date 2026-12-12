@@ -1,4 +1,4 @@
-ORDIN nr. ${numar}-p (PROIECT)
+ORDIN nr. ${numar} (PROIECT)
 cu privire la încetarea contractului individual de muncă
 
 ${oras}, ${data_doc}

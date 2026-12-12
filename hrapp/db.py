@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import json
 import os
-import shutil
 import sqlite3
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -42,17 +41,53 @@ CREATE TABLE IF NOT EXISTS log (
     id INTEGER PRIMARY KEY, at TEXT NOT NULL, actor TEXT NOT NULL, process TEXT NOT NULL, text TEXT NOT NULL,
     link TEXT
 );
+CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY, employee_id INTEGER NOT NULL UNIQUE REFERENCES employees(id), username TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL, lang TEXT NOT NULL DEFAULT 'ro', telegram_chat_id TEXT, telegram_code TEXT,
+    must_change INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1
+);
+CREATE TABLE IF NOT EXISTS notifications (
+    id INTEGER PRIMARY KEY, employee_id INTEGER NOT NULL REFERENCES employees(id), text TEXT NOT NULL, link TEXT,
+    created_at TEXT NOT NULL, read INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS registry (
+    kind TEXT NOT NULL, year INTEGER NOT NULL, last INTEGER NOT NULL, PRIMARY KEY (kind, year)
+);
+CREATE TABLE IF NOT EXISTS chat (
+    id INTEGER PRIMARY KEY, employee_id INTEGER NOT NULL REFERENCES employees(id), who TEXT NOT NULL, text TEXT NOT NULL,
+    source TEXT, at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_leaves_employee ON leaves(employee_id, start);
+CREATE INDEX IF NOT EXISTS ix_tasks_employee ON tasks(employee_id, done);
+CREATE INDEX IF NOT EXISTS ix_documents_employee ON documents(employee_id);
+CREATE INDEX IF NOT EXISTS ix_notifications_employee ON notifications(employee_id, read);
 """
+
+# Coloane adăugate după prima versiune: o bază de date veche se completează singură la pornire.
+COLUMNS = {
+    "documents": [("number", "TEXT"), ("job_id", "INTEGER")],
+    "candidates": [("interview_at", "TEXT"), ("interview_place", "TEXT")],
+    "employees": [("exit_category", "TEXT"), ("exit_notes", "TEXT")],
+    "tasks": [("reminded", "INTEGER NOT NULL DEFAULT 0")],
+}
 
 
 def connect(path: str | os.PathLike | None = None) -> sqlite3.Connection:
     path = str(path or os.environ.get("HR_DB", "hr.db"))
     if path != ":memory:":
         Path(path).resolve().parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(path, check_same_thread=False)
+    conn = sqlite3.connect(path, check_same_thread=False, timeout=15)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
+    if path != ":memory:":
+        conn.execute("PRAGMA journal_mode = WAL")
     conn.executescript(SCHEMA)
+    for table, columns in COLUMNS.items():
+        existing = {row["name"] for row in conn.execute(f"PRAGMA table_info({table})")}
+        for name, declaration in columns:
+            if name not in existing:
+                conn.execute(f"ALTER TABLE {table} ADD COLUMN {name} {declaration}")
+    conn.commit()
     return conn
 
 
@@ -73,11 +108,25 @@ def task(conn, employee_id, process: str, title: str, owner: str, who: str | Non
                  (employee_id, process, title, owner, who, due, int(done), now() if done else None))
 
 
-def document(conn, kind: str, title: str, body: str, employee_id=None, candidate_id=None, recipient=None) -> int:
+def document(conn, kind: str, title: str, body: str, employee_id=None, candidate_id=None, recipient=None,
+             number: str | None = None, job_id=None) -> int:
     cur = conn.execute(
-        "INSERT INTO documents (employee_id, candidate_id, kind, title, body, recipient, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-        (employee_id, candidate_id, kind, title, body, recipient, now()))
+        "INSERT INTO documents (employee_id, candidate_id, kind, title, body, recipient, created_at, number, job_id) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (employee_id, candidate_id, kind, title, body, recipient, now(), number, job_id))
     return cur.lastrowid
+
+
+REGISTERS = {"personal": "p", "concediu": "c", "contract": "CIM"}
+
+
+def next_number(conn, register: str, year: int) -> str:
+    """Numărul următor din registrul de ordine: consecutiv pe fiecare registru și an, ex. „3-p/2026”."""
+    row = conn.execute("SELECT last FROM registry WHERE kind = ? AND year = ?", (register, year)).fetchone()
+    number = (row["last"] if row else 0) + 1
+    conn.execute("INSERT INTO registry (kind, year, last) VALUES (?, ?, ?) ON CONFLICT(kind, year) DO UPDATE SET last = excluded.last",
+                 (register, year, number))
+    return f"{number}-{REGISTERS[register]}/{year}"
 
 
 def loads(value) -> list:
@@ -106,5 +155,3 @@ def backup(db_path: str | os.PathLike, folder: str | os.PathLike = "backups", ke
     return target
 
 
-def copy_file(src, dst) -> None:
-    shutil.copyfile(src, dst)

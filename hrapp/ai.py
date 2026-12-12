@@ -218,3 +218,41 @@ def exit_questions(position: str, reason: str, years: float) -> tuple[list[str],
         "Cum a fost colaborarea cu șeful direct și cu echipa?",
         "Ai recomanda firma unui prieten? De ce?",
     ], "Reguli, fără AI"
+
+
+# ---- anunțul de angajare ----------------------------------------------------------------------------------------------
+
+def job_ad(title: str, department: str, requirements: list[str], salary: float) -> tuple[str | None, str]:
+    """Text de anunț gata de publicat; None când nu e AI (atunci se folosește șablonul anunt.txt)."""
+    found = provider()
+    if not found:
+        return None, "șablon, fără AI"
+    company = settings().company
+    try:
+        data = ask_json(
+            "Ești specialist HR în Republica Moldova. Scrii anunțuri de angajare clare, oneste și prietenoase, în română, fără "
+            "superlative goale și fără cerințe discriminatorii (vârstă, sex, aspect). Răspunzi doar cu JSON.",
+            f"Firma: {company['nume']}, {company['oras']}. Postul: {title}, departamentul {department}. Salariu de la {salary:.0f} lei.\n"
+            "Cerințe:\n" + "\n".join(f"- {r}" for r in requirements) +
+            '\n\nScrie anunțul pentru rabota.md: un titlu, 2 propoziții despre post, „Ce vei face” (4 puncte), „Ce cerem” '
+            '(din cerințe), „Ce oferim” (3–4 puncte realiste) și cum se aplică (CV pe email). JSON: {"text": "..."}')
+        return str(data["text"]).strip(), label(found)
+    except Exception:  # noqa: BLE001
+        return None, "șablon (AI-ul nu a răspuns)"
+
+
+# ---- concluzii din discuțiile de plecare ------------------------------------------------------------------------------
+
+def exit_insights(notes: list[str]) -> tuple[str | None, str]:
+    found = provider()
+    if not found or not notes:
+        return None, "fără AI"
+    try:
+        data = ask_json(
+            "Ești consultant HR. Analizezi notițele din discuțiile de plecare ale unei firme mici. Nu numești persoane. "
+            "Răspunzi în română, doar cu JSON.",
+            "Notițe:\n" + "\n".join(f"- {n}" for n in notes[:50]) +
+            '\n\nJSON: {"text": "3–5 teme care se repetă, fiecare cu o recomandare concretă pentru firmă"}')
+        return str(data["text"]).strip(), label(found)
+    except Exception:  # noqa: BLE001
+        return None, "AI-ul nu a răspuns"

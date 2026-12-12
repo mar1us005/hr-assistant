@@ -1,38 +1,37 @@
 {% extends "base.html" %}
-{% from "_ui.html" import icon %}
-{% block title %}Plecări{% endblock %}
-{% block head %}<h1>Plecări</h1><p>Omul spune cine pleacă și când. Aplicația verifică preavizul, calculează concediul nefolosit, scrie ordinul și împarte sarcinile.</p>{% endblock %}
+{% from "_ui.html" import icon with context %}
+{% block title %}{{ _('Plecări') }}{% endblock %}
+{% block head %}<h1>{{ _('Plecări') }}</h1><p>{{ _('Omul spune cine pleacă și când. Aplicația verifică preavizul, calculează concediul nefolosit, scrie ordinul și împarte sarcinile.') }}</p>{% endblock %}
 {% block content %}
-{% set pre = request.query_params.get('angajat') %}
 <div class="grid main-side">
   <section class="card">
-    <h2>În curs și recente</h2>
+    <h2>{{ _('În curs și recente') }}</h2>
     {% if leaving %}
     <table>
-      <thead><tr><th>Angajat</th><th>Motiv</th><th>Ultima zi</th><th>Pași făcuți</th></tr></thead>
+      <thead><tr><th>{{ _('Angajat') }}</th><th>{{ _('Motiv') }}</th><th>{{ _('Ultima zi') }}</th><th>{{ _('Pași făcuți') }}</th></tr></thead>
       <tbody>
       {% for e in leaving %}{% set p = progress[e.id] %}
       <tr class="clickable" onclick="location='/angajati/{{ e.id }}'">
         <td><a href="/angajati/{{ e.id }}"><b>{{ e.name }}</b></a><div class="small muted">{{ e.position }}</div></td>
-        <td>{{ EXIT_REASONS[e.exit_reason][0] }}</td><td>{{ e.last_day|data }}</td>
+        <td>{{ _(EXIT_REASONS[e.exit_reason][0]) }}</td><td>{{ e.last_day|data }}</td>
         <td><div style="display: flex; gap: 8px; align-items: center"><div class="progress"><i style="width: {{ (100 * p[0] / (p[1] or 1))|round }}%"></i></div><span class="small muted">{{ p[0] }}/{{ p[1] }}</span></div></td>
       </tr>
       {% endfor %}
       </tbody>
     </table>
-    {% else %}<div class="empty">Nicio plecare în curs.</div>{% endif %}
+    {% else %}<div class="empty">{{ _('Nicio plecare în curs.') }}</div>{% endif %}
   </section>
   <section class="card">
-    <h2>Înregistrează o plecare</h2>
+    <h2>{{ _('Înregistrează o plecare') }}</h2>
     <form class="stack" method="post" action="/plecari">
-      <div class="field"><label>Angajatul</label><select name="employee_id" required>{% for a in active %}<option value="{{ a.id }}" {{ 'selected' if pre and pre|int == a.id }}>{{ a.name }} · {{ a.position }}</option>{% endfor %}</select></div>
-      <div class="field"><label>Motivul</label><select name="reason">{% for key, val in EXIT_REASONS.items() %}<option value="{{ key }}">{{ val[0] }}</option>{% endfor %}</select></div>
+      <div class="field"><label>{{ _('Angajatul') }}</label><select name="employee_id" required>{% for a in active %}<option value="{{ a.id }}" {{ 'selected' if preselect == a.id }}>{{ a.name }} · {{ a.position }}</option>{% endfor %}</select></div>
+      <div class="field"><label>{{ _('Motivul') }}</label><select name="reason">{% for key, val in EXIT_REASONS.items() %}<option value="{{ key }}">{{ _(val[0]) }}</option>{% endfor %}</select></div>
       <div class="row">
-        <div class="field"><label>Anunțat pe</label><input type="date" name="notified" value="{{ today.isoformat() }}" required></div>
-        <div class="field"><label>Ultima zi</label><input type="date" name="last_day" value="{{ default_last.isoformat() }}" required></div>
+        <div class="field"><label>{{ _('Anunțat pe') }}</label><input type="date" name="notified" value="{{ today.isoformat() }}" required></div>
+        <div class="field"><label>{{ _('Ultima zi') }}</label><input type="date" name="last_day" value="{{ default_last.isoformat() }}" required></div>
       </div>
-      <div class="hint">La demisie, preavizul e de {{ notice }} zile. Dacă e mai scurt, aplicația îi cere directoarei să decidă.</div>
-      <button class="btn">{{ icon('exit') }}Înregistrează</button>
+      <div class="hint">{{ _('La demisie, preavizul e de {n} zile. Dacă e mai scurt, aplicația îi cere directoarei să decidă.', n=notice) }}</div>
+      <button class="btn">{{ icon('exit') }}{{ _('Înregistrează') }}</button>
     </form>
   </section>
 </div>

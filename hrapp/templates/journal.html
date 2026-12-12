@@ -1,19 +1,21 @@
 {% extends "base.html" %}
-{% from "_ui.html" import icon, who %}
-{% block title %}Jurnal{% endblock %}
-{% block head %}<h1>Jurnal</h1><p>Tot ce s-a întâmplat: cine a decis ce și ce a făcut aplicația singură.</p>{% endblock %}
+{% from "_ui.html" import icon, who with context %}
+{% block title %}{{ _('Jurnal') }}{% endblock %}
+{% block head %}<h1>{{ _('Jurnal') }}</h1><p>{{ _('Tot ce s-a întâmplat: cine a decis ce și ce a făcut aplicația singură.') }}</p>{% endblock %}
 {% block content %}
 <div class="actions" style="margin-bottom: 14px">
-  <a class="btn small {{ '' if not cine else 'secondary' }}" href="/jurnal">Tot</a>
-  <a class="btn small {{ '' if cine == 'auto' else 'secondary' }}" href="/jurnal?cine=auto">Doar automat</a>
-  <a class="btn small {{ '' if cine == 'om' else 'secondary' }}" href="/jurnal?cine=om">Doar oameni</a>
+  <a class="btn small {{ '' if not cine else 'secondary' }}" href="/jurnal{{ '?proces=' ~ proces if proces }}">{{ _('Tot') }}</a>
+  <a class="btn small {{ '' if cine == 'auto' else 'secondary' }}" href="/jurnal?cine=auto{{ '&proces=' ~ proces if proces }}">{{ _('Doar automat') }}</a>
+  <a class="btn small {{ '' if cine == 'om' else 'secondary' }}" href="/jurnal?cine=om{{ '&proces=' ~ proces if proces }}">{{ _('Doar oameni') }}</a>
+  <span class="muted small" style="margin-left: 8px">{{ _('Proces') }}:</span>
+  {% for p in processes %}<a class="btn small {{ '' if proces == p else 'secondary' }}" href="/jurnal?proces={{ p }}{{ '&cine=' ~ cine if cine }}">{{ _(p|capitalize) }}</a>{% endfor %}
 </div>
 <section class="card">
   <table>
-    <thead><tr><th style="width: 150px">Când</th><th style="width: 110px">Cine</th><th style="width: 120px">Proces</th><th>Ce</th></tr></thead>
+    <thead><tr><th style="width: 150px">{{ _('Când') }}</th><th style="width: 110px">{{ _('Cine') }}</th><th style="width: 130px">{{ _('Proces') }}</th><th>{{ _('Ce') }}</th></tr></thead>
     <tbody>
     {% for r in rows %}
-    <tr><td class="small muted">{{ r.at }}</td><td>{{ who(r.actor) }}</td><td class="small">{{ r.process|capitalize }}</td>
+    <tr><td class="small muted">{{ r.at }}</td><td>{{ who(r.actor) }}</td><td class="small">{{ _(r.process|capitalize) }}</td>
       <td>{% if r.link %}<a href="{{ r.link }}" style="color: inherit">{{ r.text }}</a>{% else %}{{ r.text }}{% endif %}</td></tr>
     {% endfor %}
     </tbody>

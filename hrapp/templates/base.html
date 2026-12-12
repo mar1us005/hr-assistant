@@ -1,59 +1,66 @@
-{% from "_ui.html" import icon %}
+{% from "_ui.html" import icon with context %}
 <!doctype html>
-<html lang="ro">
+<html lang="{{ lang }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}Asistent HR{% endblock %} · {{ company.nume }}</title>
+<title>{% block title %}{{ _('Asistent HR') }}{% endblock %} · {{ company.nume }}</title>
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
 <div class="layout">
   <aside class="sidebar">
-    <div class="brand"><div class="logo">HR</div><div><b>Asistent HR</b><span>{{ company.nume }}</span></div></div>
+    <div class="brand"><div class="logo">HR</div><div><b>{{ _('Asistent HR') }}</b><span>{{ company.nume }}</span></div></div>
     <nav class="nav">
       {% if v.role != 'angajat' %}
-      <a href="/" class="{{ 'active' if path == '/' }}">{{ icon('home') }}Panou{% if pending_count %}<span class="count">{{ pending_count }}</span>{% endif %}</a>
-      <div class="section">Procese</div>
-      <a href="/angajari" class="{{ 'active' if path.startswith('/angajari') }}">{{ icon('briefcase') }}Angajări</a>
+      <a href="/" class="{{ 'active' if path == '/' }}">{{ icon('home') }}{{ _('Panou') }}{% if pending_count %}<span class="count">{{ pending_count }}</span>{% endif %}</a>
       {% endif %}
-      <a href="/concedii" class="{{ 'active' if path.startswith('/concedii') }}">{{ icon('sun') }}Concedii</a>
+      {% if my_tasks %}<a href="/sarcini" class="{{ 'active' if path.startswith('/sarcini') }}">{{ icon('tasks') }}{{ _('Sarcinile mele') }}<span class="count">{{ my_tasks }}</span></a>{% endif %}
       {% if v.role != 'angajat' %}
-      <a href="/plecari" class="{{ 'active' if path.startswith('/plecari') }}">{{ icon('exit') }}Plecări</a>
-      <div class="section">Evidență</div>
-      <a href="/angajati" class="{{ 'active' if path.startswith('/angajati') }}">{{ icon('users') }}Angajați</a>
-      {% else %}
-      <a href="/angajati/{{ v.person.id }}" class="{{ 'active' if path.startswith('/angajati') }}">{{ icon('person') }}Fișa mea</a>
+      <div class="section">{{ _('Procese') }}</div>
+      <a href="/angajari" class="{{ 'active' if path.startswith('/angajari') }}">{{ icon('briefcase') }}{{ _('Angajări') }}</a>
       {% endif %}
-      <a href="/calendar" class="{{ 'active' if path.startswith('/calendar') }}">{{ icon('calendar') }}Calendar</a>
-      <a href="/documente" class="{{ 'active' if path.startswith('/documente') }}">{{ icon('file') }}Documente</a>
+      <a href="/concedii" class="{{ 'active' if path.startswith('/concedii') }}">{{ icon('sun') }}{{ _('Concedii') }}</a>
+      {% if v.role != 'angajat' %}
+      <a href="/plecari" class="{{ 'active' if path.startswith('/plecari') }}">{{ icon('exit') }}{{ _('Plecări') }}</a>
+      <div class="section">{{ _('Evidență') }}</div>
+      <a href="/angajati" class="{{ 'active' if path.startswith('/angajati') and path != '/angajati/' ~ v.person.id }}">{{ icon('users') }}{{ _('Angajați') }}</a>
+      {% endif %}
+      <a href="/angajati/{{ v.person.id }}" class="{{ 'active' if path == '/angajati/' ~ v.person.id }}">{{ icon('person') }}{{ _('Fișa mea') }}</a>
+      <a href="/calendar" class="{{ 'active' if path.startswith('/calendar') }}">{{ icon('calendar') }}{{ _('Calendar') }}</a>
+      <a href="/documente" class="{{ 'active' if path.startswith('/documente') }}">{{ icon('file') }}{{ _('Documente') }}</a>
+      <a href="/intreaba" class="{{ 'active' if path.startswith('/intreaba') }}">{{ icon('chat') }}{{ _('Întreabă HR') }}</a>
       {% if v.role == 'director' %}
-      <a href="/jurnal" class="{{ 'active' if path.startswith('/jurnal') }}">{{ icon('list') }}Jurnal</a>
-      <a href="/setari" class="{{ 'active' if path.startswith('/setari') }}">{{ icon('settings') }}Setări și reguli</a>
+      <div class="section">{{ _('Administrare') }}</div>
+      <a href="/rapoarte" class="{{ 'active' if path.startswith('/rapoarte') }}">{{ icon('chart') }}{{ _('Rapoarte') }}</a>
+      <a href="/import" class="{{ 'active' if path.startswith('/import') }}">{{ icon('upload') }}{{ _('Import din Excel') }}</a>
+      <a href="/jurnal" class="{{ 'active' if path.startswith('/jurnal') }}">{{ icon('list') }}{{ _('Jurnal') }}</a>
+      <a href="/setari" class="{{ 'active' if path.startswith('/setari') }}">{{ icon('settings') }}{{ _('Setări și reguli') }}</a>
       {% endif %}
     </nav>
-    <div class="foot">Date de test, fictive.<br>Azi: {{ today|data }}</div>
+    <div class="foot">{{ _('Azi') }}: {{ today|data }}</div>
   </aside>
   <main class="main">
     <div class="topbar">
       <div class="title">{% block head %}{% endblock %}</div>
-      <span class="chip {{ 'ai-on' if ai_on else 'ai-off' }}" title="Se schimbă din reguli.toml și .env">{{ icon('spark') }}AI: {{ ai_status }}</span>
-      <form class="role" method="post" action="/rol">
-        <label>Vezi ca</label>
-        <input type="hidden" name="next_url" value="{{ path if v.role == 'director' else '/' }}">
-        <select name="rol" onchange="this.form.submit()">
-          <option value="director" {{ 'selected' if v.role == 'director' }}>Directoarea · {{ company.director }}</option>
-          <optgroup label="Șef de departament">
-            {% for s in switch.sefi %}<option value="sef:{{ s.id }}" {{ 'selected' if v.role == 'sef' and v.person.id == s.id }}>{{ s.name }} · {{ s.department }}</option>{% endfor %}
-          </optgroup>
-          <optgroup label="Angajat">
-            {% for s in switch.angajati %}<option value="angajat:{{ s.id }}" {{ 'selected' if v.role == 'angajat' and v.person.id == s.id }}>{{ s.name }} · {{ s.department }}</option>{% endfor %}
-          </optgroup>
-        </select>
-      </form>
+      <div class="tools">
+        <span class="chip {{ 'ai-on' if ai_on else 'ai-off' }}" title="{{ _('Se schimbă din reguli.toml și .env') }}">{{ icon('spark') }}AI: {{ _(ai_status) }}</span>
+        <form method="post" action="/limba" class="lang">
+          <input type="hidden" name="next_url" value="{{ path }}">
+          <button name="limba" value="ro" class="{{ 'on' if lang == 'ro' }}">RO</button><button name="limba" value="ru" class="{{ 'on' if lang == 'ru' }}">RU</button>
+        </form>
+        <a class="bell" href="/notificari" title="{{ _('Notificări') }}">{{ icon('bell') }}{% if unread %}<span>{{ unread }}</span>{% endif %}</a>
+        <details class="user">
+          <summary><span class="avatar">{{ v.name.split()[0][0] }}{{ v.name.split()[-1][0] }}</span><span class="who"><b>{{ v.name }}</b><small>{{ _(v.label) }}</small></span></summary>
+          <div class="menu">
+            <a href="/cont">{{ icon('key') }}{{ _('Contul meu') }}</a>
+            <form method="post" action="/logout"><button>{{ icon('logout') }}{{ _('Ieșire') }}</button></form>
+          </div>
+        </details>
+      </div>
     </div>
-    {% if msg %}<div class="flash ok">{{ icon('check') }}{{ msg }}</div>{% endif %}
-    {% if err %}<div class="flash err">{{ icon('alert') }}{{ err }}</div>{% endif %}
+    {% if msg %}<div class="flash ok">{{ icon('check') }}<span>{{ _(msg) }}</span></div>{% endif %}
+    {% if err %}<div class="flash err">{{ icon('alert') }}<span>{{ _(err) }}</span></div>{% endif %}
     {% block content %}{% endblock %}
   </main>
 </div>

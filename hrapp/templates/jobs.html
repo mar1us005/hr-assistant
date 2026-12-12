@@ -1,41 +1,43 @@
 {% extends "base.html" %}
-{% from "_ui.html" import icon, score %}
-{% block title %}Angajări{% endblock %}
-{% block head %}<h1>Angajări</h1><p>Lipești CV-ul, aplicația îl evaluează și pregătește emailurile. Omul face interviul și decide.</p>{% endblock %}
+{% from "_ui.html" import icon, score with context %}
+{% block title %}{{ _('Angajări') }}{% endblock %}
+{% block head %}<h1>{{ _('Angajări') }}</h1><p>{{ _('Încarci CV-urile, aplicația le evaluează și pregătește emailurile. Omul face interviul și decide.') }}</p>{% endblock %}
 {% block content %}
 <div class="grid main-side">
   <section class="card">
-    <h2>Posturi</h2>
+    <h2>{{ _('Posturi') }}</h2>
+    {% if jobs %}
     <table>
-      <thead><tr><th>Post</th><th>Departament</th><th>Șef</th><th class="num">Candidați</th><th>Cel mai bun</th><th>Stare</th></tr></thead>
+      <thead><tr><th>{{ _('Post') }}</th><th>{{ _('Departament') }}</th><th>{{ _('Șef') }}</th><th class="num">{{ _('Candidați') }}</th><th>{{ _('Cel mai bun') }}</th><th>{{ _('Stare') }}</th></tr></thead>
       <tbody>
       {% for j in jobs %}
       <tr class="clickable" onclick="location='/angajari/{{ j.id }}'">
         <td><a href="/angajari/{{ j.id }}"><b>{{ j.title }}</b></a></td><td>{{ j.department }}</td><td>{{ j.manager or '—' }}</td>
         <td class="num">{{ j.n }}</td><td>{% if j.best is not none %}{{ score(j.best) }}{% else %}<span class="muted">—</span>{% endif %}</td>
-        <td>{% if j.status == 'deschis' %}<span class="badge ok">Deschis</span>{% else %}<span class="badge grey">Ocupat</span>{% endif %}</td>
+        <td>{% if j.status == 'deschis' %}<span class="badge ok">{{ _('Deschis') }}</span>{% elif j.status == 'ocupat' %}<span class="badge grey">{{ _('Ocupat') }}</span>{% else %}<span class="badge grey">{{ _('Închis') }}</span>{% endif %}</td>
       </tr>
       {% endfor %}
       </tbody>
     </table>
+    {% else %}<div class="empty">{{ _('Niciun post.') }}</div>{% endif %}
   </section>
   <section class="card">
     {% if v.role == 'director' %}
-    <h2>Post nou</h2>
+    <h2>{{ _('Post nou') }}</h2>
     <form class="stack" method="post" action="/angajari">
-      <div class="field"><label>Denumirea postului</label><input name="title" required placeholder="ex. Contabil(ă)"></div>
+      <div class="field"><label>{{ _('Denumirea postului') }}</label><input name="title" required></div>
       <div class="row">
-        <div class="field"><label>Departament</label><input name="department" required></div>
-        <div class="field"><label>Salariu (lei)</label><input name="salary" type="number" min="0" step="100" required></div>
+        <div class="field"><label>{{ _('Departament') }}</label><input name="department" required></div>
+        <div class="field"><label>{{ _('Salariu (lei)') }}</label><input name="salary" type="number" min="0" step="100" required></div>
       </div>
-      <div class="field"><label>Șeful direct</label><select name="manager_id">{% for m in managers %}<option value="{{ m.id }}">{{ m.name }} · {{ m.department }}</option>{% endfor %}</select></div>
-      <div class="field"><label>Cerințe</label><textarea name="requirements" required placeholder="Câte o cerință pe rând"></textarea>
-        <div class="hint">Câte o cerință pe rând. AI-ul compară fiecare CV cu ele.</div></div>
-      <button class="btn">{{ icon('plus') }}Deschide postul</button>
+      <div class="field"><label>{{ _('Șeful direct') }}</label><select name="manager_id">{% for m in managers %}<option value="{{ m.id }}">{{ m.name }} · {{ m.department }}</option>{% endfor %}</select></div>
+      <div class="field"><label>{{ _('Cerințe') }}</label><textarea name="requirements" required></textarea>
+        <div class="hint">{{ _('Câte o cerință pe rând. AI-ul compară fiecare CV cu ele.') }}</div></div>
+      <button class="btn">{{ icon('plus') }}{{ _('Deschide postul') }}</button>
     </form>
     {% else %}
-    <h2>Cum funcționează</h2>
-    <p class="muted">Posturile noi le deschide directoarea. Tu poți adăuga candidați și lua decizii pentru posturile din departamentul tău.</p>
+    <h2>{{ _('Cum funcționează') }}</h2>
+    <p class="muted">{{ _('Vezi posturile din departamentul tău: adaugi candidați, programezi interviuri și decizi.') }}</p>
     {% endif %}
   </section>
 </div>

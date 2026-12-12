@@ -1,5 +1,5 @@
 import json
-from datetime import date
+from datetime import date, datetime
 
 import pytest
 
@@ -15,8 +15,9 @@ def test_candidates_are_scored_and_ranked_without_ai(conn):
 
 def test_hiring_creates_documents_tasks_and_answers_the_others(conn):
     maria = conn.execute("SELECT id FROM candidates WHERE name = 'Maria Cojocaru'").fetchone()["id"]
-    services.invite(conn, maria, "Mihai Ceban")
-    employee_id = services.hire(conn, maria, date(2027, 1, 11), 13000, "2001234567890", "Elena Ciobanu")
+    services.invite(conn, maria, "Mihai Ceban", datetime(2027, 1, 5, 10, 0), "Sediul")
+    employee_id, username, password = services.hire(conn, maria, date(2027, 1, 11), 13000, "2001234567890", "Elena Ciobanu")
+    assert username == "maria.cojocaru" and len(password) == 10
     kinds = sorted(r["kind"] for r in conn.execute("SELECT kind FROM documents WHERE employee_id = ?", (employee_id,)))
     assert kinds == ["contract", "email", "ordin", "plan"]
     tasks = conn.execute("SELECT owner, done FROM tasks WHERE employee_id = ?", (employee_id,)).fetchall()

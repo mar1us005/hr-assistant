@@ -1,4 +1,4 @@
-ORDIN nr. ${numar}-p (PROIECT)
+ORDIN nr. ${numar_ordin} (PROIECT)
 cu privire la angajare
 
 ${oras}, ${data_doc}

@@ -1,10 +1,13 @@
 {% extends "base.html" %}
-{% from "_ui.html" import icon %}
+{% from "_ui.html" import icon with context %}
 {% block title %}{{ d.title }}{% endblock %}
-{% block head %}<p class="small" style="margin:0"><a href="/documente">← Documente</a></p><h1>{{ d.title }}</h1>
-<p>Generat automat pe {{ d.created_at }}{% if d.recipient %} · trimis la {{ d.recipient }}{% endif %}{% if d.employee_id %} · <a href="/angajati/{{ d.employee_id }}">fișa angajatului</a>{% endif %}</p>{% endblock %}
+{% block head %}<p class="small" style="margin:0"><a href="/documente">← {{ _('Documente') }}</a></p><h1>{{ d.title }}</h1>
+<p>{{ _('Generat automat pe') }} {{ d.created_at }}{% if d.recipient %} · {{ _('trimis la') }} {{ d.recipient }}{% endif %}{% if d.employee_id %} · <a href="/angajati/{{ d.employee_id }}">{{ _('fișa angajatului') }}</a>{% endif %}</p>{% endblock %}
 {% block content %}
-<div class="actions" style="margin-bottom: 14px"><a class="btn" href="/documente/{{ d.id }}/word">{{ icon('download') }}Descarcă în Word</a>
-{% if d.kind in ('ordin', 'contract') %}<span class="badge om">{{ icon('person') }}Se verifică și se semnează de om</span>{% endif %}</div>
+<div class="actions" style="margin-bottom: 14px">
+  {% if d.kind == 'invitatie' %}<a class="btn" href="/documente/{{ d.id }}/ics">{{ icon('calendar') }}{{ _('Adaugă în calendar (.ics)') }}</a>
+  {% else %}<a class="btn" href="/documente/{{ d.id }}/word">{{ icon('download') }}{{ _('Descarcă în Word') }}</a>{% endif %}
+  {% if d.kind in ('ordin', 'contract') %}<span class="badge om">{{ icon('person') }}{{ _('Se verifică și se semnează de om') }}</span>{% endif %}
+</div>
 <div class="doc">{{ d.body }}</div>
 {% endblock %}
