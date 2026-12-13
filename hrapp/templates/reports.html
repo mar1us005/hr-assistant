@@ -36,13 +36,13 @@
     <table>
       <tr><td>{{ _('Angajați în ultimele 12 luni') }}</td><td class="num"><b>{{ r.hired }}</b></td></tr>
       <tr><td>{{ _('CV-uri evaluate') }}</td><td class="num"><b>{{ r.candidates }}</b></td></tr>
-      <tr><td>{{ _('Zile în medie de la deschiderea postului la angajare') }}</td><td class="num"><b>{{ r.days_to_hire if r.days_to_hire is not none else '—' }}</b></td></tr>
+      <tr><td>{{ _('Zile în medie de la deschiderea postului la angajare') }}</td><td class="num"><b>{{ r.days_to_hire if r.days_to_hire is not none else _('încă nu') }}</b></td></tr>
     </table>
   </section>
 </div>
 <section class="card">
   <div class="card-head"><h2>{{ _('De ce pleacă oamenii') }}</h2>
-    <form method="post" action="/rapoarte/plecari"><button class="btn secondary small">{{ icon('spark') }}{{ _('Analizează discuțiile de plecare') }}</button></form></div>
+    <form method="post" action="/rapoarte/plecari"><button class="btn secondary small">{{ icon('spark') }}{{ _('Analizează plecările') }}</button></form></div>
   {% if exits.counts %}{% set top = exits.counts.values()|max %}
   <div class="bars">{% for key, n in exits.counts.items() %}<div class="row2"><span>{{ _(EXIT_CATEGORIES[key]) }}</span><div class="track"><i class="om" style="width: {{ 100 * n / top }}%"></i></div><b class="num">{{ n }}</b></div>{% endfor %}</div>
   {% else %}<p class="muted">{{ _('Încă nu există discuții de plecare notate. Se notează din fișa angajatului care pleacă.') }}</p>{% endif %}

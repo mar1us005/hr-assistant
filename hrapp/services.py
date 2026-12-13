@@ -121,8 +121,8 @@ def invite(conn, candidate_id: int, by: str, when: datetime, place: str) -> None
                  (db.now(), when.strftime("%Y-%m-%d %H:%M"), place, candidate_id))
     moment = when.strftime("%d.%m.%Y, ora %H:%M")
     _email(conn, "email_invitatie", c["email"], candidate_id=candidate_id, candidat=c["name"], job=c["job"], cand=moment, loc=place)
-    db.document(conn, "invitatie", f"Interviu – {c['name']}, {moment}",
-                ics_event(f"Interviu: {c['name']} – {c['job']}", when, 60, place, f"Interviu pentru postul {c['job']}."),
+    db.document(conn, "invitatie", f"Interviu: {c['name']}, {moment}",
+                ics_event(f"Interviu: {c['name']}: {c['job']}", when, 60, place, f"Interviu pentru postul {c['job']}."),
                 candidate_id=candidate_id)
     link = f"/angajari/{c['job_id']}?c={candidate_id}"
     db.log(conn, "om", "angajare", f"{by} a programat interviul cu {c['name']} pe {moment}.", link)
@@ -171,12 +171,12 @@ def hire(conn, candidate_id: int, start: date, salary: float, idnp: str, by: str
     values = {"numar": contract_no, "numar_ordin": order_no, "angajat": c["name"], "idnp": idnp, "functie": job["title"],
               "departament": job["department"], "data_start": fmt_date(start), "salariu": money(salary), "sef": boss,
               "zile_concediu": settings().leave_per_year, "utilizator": username}
-    db.document(conn, "contract", f"Contract individual de muncă nr. {contract_no} – {c['name']}", render("contract", **values),
+    db.document(conn, "contract", f"Contract individual de muncă nr. {contract_no}: {c['name']}", render("contract", **values),
                 employee_id=employee_id, number=contract_no)
-    db.document(conn, "ordin", f"Ordin nr. {order_no} de angajare – {c['name']}", render("ordin_angajare", **values),
+    db.document(conn, "ordin", f"Ordin nr. {order_no} de angajare: {c['name']}", render("ordin_angajare", **values),
                 employee_id=employee_id, number=order_no)
     day_before = rules.previous_workday(start)
-    db.document(conn, "plan", f"Planul primelor zile – {c['name']}",
+    db.document(conn, "plan", f"Planul primelor zile: {c['name']}",
                 render("plan_prima_zi", **values, ziua_dinainte=fmt_date(day_before), data_30=fmt_date(start + timedelta(days=30))),
                 employee_id=employee_id)
     _email(conn, "email_bun_venit", c["email"], employee_id=employee_id, **values)
@@ -250,7 +250,7 @@ def write_job_ad(conn, job_id: int) -> int:
         text = render("anunt", job=job["title"], departament=job["department"], salariu=money(job["salary"]),
                       cerinte="\n".join(f"- {r[:1].lower() + r[1:]};" for r in reqs), email=_company_email(conn))
     conn.execute("DELETE FROM documents WHERE job_id = ? AND kind = 'anunt'", (job_id,))
-    document_id = db.document(conn, "anunt", f"Anunț de angajare – {job['title']}", text, job_id=job_id)
+    document_id = db.document(conn, "anunt", f"Anunț de angajare: {job['title']}", text, job_id=job_id)
     db.log(conn, "auto", "angajare", f"Anunțul pentru „{job['title']}” a fost scris ({source}), gata de publicat.", f"/angajari/{job_id}")
     conn.commit()
     return document_id
@@ -336,7 +336,7 @@ def request_leave(conn, employee_id: int, kind: str, start: date, end: date, not
          json.dumps(decision.checks, ensure_ascii=False), json.dumps(decision.reasons, ensure_ascii=False), db.now(),
          "aplicația" if decision.auto_approve else None, db.now() if decision.auto_approve else None))
     leave_id = cur.lastrowid
-    period = f"{fmt_date(start)} – {fmt_date(end)}"
+    period = f"{fmt_date(start)}-{fmt_date(end)}"
     boss = _manager_name(conn, employee)
     db.log(conn, "om", "concediu", f"{employee['name']} a cerut {rules.LEAVE_KINDS[kind].lower()}: {period} ({decision.days} zile).", "/concedii")
     if decision.auto_approve:
@@ -359,7 +359,7 @@ def _leave_order(conn, leave_id: int) -> str:
     body = render("ordin_concediu", numar=number, angajat=employee["name"], functie=employee["position"],
                   tip_concediu=rules.LEAVE_KINDS[leave["kind"]].lower(), zile=leave["days"],
                   de_la=fmt_date(leave["start"]), pana_la=fmt_date(leave["end"]))
-    db.document(conn, "ordin", f"Ordin nr. {number} de concediu – {employee['name']}, {fmt_date(leave['start'])}", body,
+    db.document(conn, "ordin", f"Ordin nr. {number} de concediu: {employee['name']}, {fmt_date(leave['start'])}", body,
                 employee_id=employee["id"], number=number)
     return number
 
@@ -375,7 +375,7 @@ def decide(conn, leave_id: int, approve: bool, by: str, comment: str = "") -> No
     reasons = json.loads(leave["reasons"] or "[]") + ([f"Comentariul șefului: {comment}"] if comment else [])
     conn.execute("UPDATE leaves SET status = ?, decided_by = ?, decided_at = ?, reasons = ? WHERE id = ?",
                  (status, by, db.now(), json.dumps(reasons, ensure_ascii=False), leave_id))
-    period = f"{fmt_date(leave['start'])} – {fmt_date(leave['end'])}"
+    period = f"{fmt_date(leave['start'])}-{fmt_date(leave['end'])}"
     db.log(conn, "om", "concediu", f"{by} a {'aprobat' if approve else 'respins'} concediul lui {employee['name']} ({period}).", "/concedii")
     if approve:
         number = _leave_order(conn, leave_id)
@@ -398,7 +398,7 @@ def cancel_leave(conn, leave_id: int, employee_id: int) -> None:
         raise ValueError("Concediul a început deja; vorbește cu șeful.")
     employee = _employee(conn, employee_id)
     conn.execute("UPDATE leaves SET status = 'anulat', decided_by = ?, decided_at = ? WHERE id = ?", (employee["name"], db.now(), leave_id))
-    period = f"{fmt_date(leave['start'])} – {fmt_date(leave['end'])}"
+    period = f"{fmt_date(leave['start'])}-{fmt_date(leave['end'])}"
     db.log(conn, "om", "concediu", f"{employee['name']} și-a retras cererea de concediu ({period}).", "/concedii")
     notify_who(conn, _manager_name(conn, employee), f"{employee['name']} și-a retras concediul ({period}).", "/calendar")
     conn.commit()
@@ -436,12 +436,12 @@ def register_exit(conn, employee_id: int, reason: str, notified: date, last_day:
               "ultima_zi": fmt_date(last_day), "motiv": label.lower(), "temei": basis, "zile_nefolosite": result.unused_days,
               "an": last_day.year, "luni": result.worked_months, "cuvenite": result.earned_days, "folosite": result.used_days,
               "salariu": money(employee["salary"]), "pe_zi": money(result.daily_rate), "compensatie": money(result.compensation), "sef": boss}
-    db.document(conn, "ordin", f"Ordin nr. {order_no} de încetare – {employee['name']}", render("ordin_incetare", **values),
+    db.document(conn, "ordin", f"Ordin nr. {order_no} de încetare: {employee['name']}", render("ordin_incetare", **values),
                 employee_id=employee_id, number=order_no)
-    db.document(conn, "calcul", f"Calculul final – {employee['name']}", render("calcul_final", **values), employee_id=employee_id)
+    db.document(conn, "calcul", f"Calculul final: {employee['name']}", render("calcul_final", **values), employee_id=employee_id)
     years = (last_day - hire_date).days / 365.25
     questions, source = ai.exit_questions(employee["position"], label.lower(), years)
-    db.document(conn, "plecare", f"Discuția de plecare – {employee['name']}",
+    db.document(conn, "plecare", f"Discuția de plecare: {employee['name']}",
                 render("discutie_plecare", **values, sursa=source, intrebari="\n".join(f"{i}. {q}" for i, q in enumerate(questions, 1))),
                 employee_id=employee_id)
 
@@ -485,7 +485,7 @@ def complete_task(conn, task_id: int, by: str) -> None:
     if t is None or t["owner"] != "om":
         raise ValueError("Sarcina nu există sau o face aplicația.")
     conn.execute("UPDATE tasks SET done = 1, done_at = ? WHERE id = ?", (db.now(), task_id))
-    db.log(conn, "om", t["process"], f"{by}: „{t['title']}” – gata ({t['name']}).", f"/angajati/{t['employee_id']}")
+    db.log(conn, "om", t["process"], f"{by}: „{t['title']}”, gata ({t['name']}).", f"/angajati/{t['employee_id']}")
     conn.commit()
 
 
@@ -524,7 +524,7 @@ def waiting_for_people(conn, viewer: dict | None = None) -> list[dict]:
     for lv in conn.execute(leave_sql + " ORDER BY l.start").fetchall():
         if role == "director" or (me and lv["manager_id"] == me["id"]):
             items.append({"kind": "concediu", "title": f"Aprobă sau respinge concediul lui {lv['name']}",
-                          "detail": f"{fmt_date(lv['start'])} – {fmt_date(lv['end'])}, {lv['days']} zile. " +
+                          "detail": f"{fmt_date(lv['start'])}-{fmt_date(lv['end'])}, {lv['days']} zile. " +
                                     " ".join(json.loads(lv["reasons"] or "[]")),
                           "due": lv["start"], "link": "/concedii", "who": _manager_name(conn, _employee(conn, lv["employee_id"]))})
     for c in conn.execute("SELECT c.*, j.title, j.manager_id FROM candidates c JOIN jobs j ON j.id = c.job_id "

@@ -2,6 +2,7 @@
 <!doctype html>
 <html lang="{{ lang }}">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="{{ _('Angajări, concedii și plecări: munca de rutină o face aplicația, oamenii doar decid.') }}">
 <title>{{ _('Intrare') }} · {{ _('Asistent HR') }}</title><link rel="stylesheet" href="/static/style.css"></head>
 <body>
 <div class="login-wrap">
@@ -16,7 +17,7 @@
   </section>
   <section class="login-main">
     <div class="login-box">
-      <form method="post" action="/limba" class="lang" style="width: fit-content; margin: 0 0 18px auto">
+      <form method="post" action="/limba" class="lang" style="width: fit-content; margin: 0 0 16px auto">
         <input type="hidden" name="next_url" value="/login">
         <button name="limba" value="ro" class="{{ 'on' if lang == 'ro' }}">RO</button><button name="limba" value="ru" class="{{ 'on' if lang == 'ru' }}">RU</button>
       </form>
@@ -37,8 +38,8 @@
         <p class="small muted">{{ _('Date fictive, pentru prezentare. Parola tuturor: {p}. Intrare dintr-un clic:', p=demo_password) }}</p>
         <form method="post" action="/login/demo" class="demo-list">
           {% for d in demo %}
-          <button name="employee_id" value="{{ d.id }}"><span><b>{{ d.name }}</b> <span class="muted small">· {{ d.position }}</span></span>
-            <span class="badge {{ 'auto' if d.role == 'director' else ('om' if d.role == 'sef' else 'grey') }}">{{ _({'director': 'Directoare', 'sef': 'Șef de departament', 'angajat': 'Angajat'}[d.role]) }}</span></button>
+          <button name="employee_id" value="{{ d.id }}"><span class="person"><b>{{ d.name }}</b><small>{{ d.position }}</small></span>
+            {% if d.position != 'Directoare' %}<span class="badge {{ 'auto' if d.role == 'director' else ('om' if d.role == 'sef' else 'grey') }}">{{ _({'director': 'Directoare', 'sef': 'Șef de departament', 'angajat': 'Angajat'}[d.role]) }}</span>{% endif %}</button>
           {% endfor %}
         </form>
       </div>

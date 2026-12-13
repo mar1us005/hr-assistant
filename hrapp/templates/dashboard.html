@@ -16,8 +16,8 @@
     {% if items %}
     <ul class="list">
       {% for i in items %}
-      <li><span class="dot om"></span>
-        <div class="grow"><a href="{{ i.link }}"><b>{{ _(i.title) }}</b></a><div class="meta">{{ i.detail }}{% if i.who %} · <b>{{ _(i.who) }}</b>{% endif %}</div></div>
+      <li>
+        <div class="grow"><a href="{{ i.link }}"><b>{{ _(i.title) }}</b></a><div class="meta">{{ i.detail }}{% if i.who %}<div><b>{{ _(i.who) }}</b></div>{% endif %}</div></div>
         <div class="when {{ 'late' if i.late }}">{% if i.due %}{{ _('până') }} {{ i.due|data }}{% endif %}</div></li>
       {% endfor %}
     </ul>
@@ -28,12 +28,12 @@
       <div><h2>{{ _('A făcut aplicația singură') }}</h2><p>{{ _('{a} acțiuni automate până acum, față de {h} făcute de oameni.', a=stats.auto_total, h=stats.human_total) }}</p></div></div>
     <ul class="list">
       {% for a in auto %}
-      <li><span class="dot auto"></span>
-        <div class="grow">{% if a.link %}<a href="{{ a.link }}" style="color: inherit">{{ a.text }}</a>{% else %}{{ a.text }}{% endif %}
-          <div class="meta">{{ _(a.process|capitalize) }} · {{ a.at[11:] }}{% if a.at[:10] != today.isoformat() %}, {{ a.at[:10]|data }}{% endif %}</div></div></li>
+      <li>
+        <div class="grow">{{ a.text }}{% if a.link %} <a class="nowrap small" href="{{ a.link }}">{{ _('Deschide') }}</a>{% endif %}
+          <div class="meta">{{ _(a.process|capitalize) }}, {{ a.at[11:] }}{% if a.at[:10] != today.isoformat() %}, {{ a.at[:10]|data }}{% endif %}</div></div></li>
       {% endfor %}
     </ul>
-    {% if v.role == 'director' %}<p class="small" style="margin: 12px 0 0"><a href="/jurnal">{{ _('Tot jurnalul') }} →</a></p>{% endif %}
+    {% if v.role == 'director' %}<p class="small" style="margin: 12px 0 0"><a href="/jurnal">{{ _('Deschide jurnalul') }}</a></p>{% endif %}
   </section>
 </div>
 {% endblock %}

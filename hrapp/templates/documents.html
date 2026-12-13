@@ -12,7 +12,7 @@
     <tbody>
     {% for d in docs %}
     <tr><td><a href="/documente/{{ d.id }}"><b>{{ d.title }}</b></a>{% if d.recipient %}<div class="small muted">{{ _('trimis la') }} {{ d.recipient }}</div>{% endif %}</td>
-      <td class="small">{{ d.number or '' }}</td><td><span class="badge grey">{{ _(d.kind|capitalize) }}</span></td><td>{{ d.name or '—' }}</td><td class="small muted">{{ d.created_at }}</td>
+      <td class="small">{{ d.number or '' }}</td><td><span class="badge grey">{{ _(d.kind|capitalize) }}</span></td><td>{{ d.name or '' }}</td><td class="small muted">{{ d.created_at }}</td>
       <td class="num">{% if d.kind == 'invitatie' %}<a class="btn secondary small" href="/documente/{{ d.id }}/ics">{{ icon('calendar') }}.ics</a>{% else %}<a class="btn secondary small" href="/documente/{{ d.id }}/word">{{ icon('download') }}Word</a>{% endif %}</td></tr>
     {% endfor %}
     </tbody>

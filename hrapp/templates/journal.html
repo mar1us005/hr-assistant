@@ -16,7 +16,7 @@
     <tbody>
     {% for r in rows %}
     <tr><td class="small muted">{{ r.at }}</td><td>{{ who(r.actor) }}</td><td class="small">{{ _(r.process|capitalize) }}</td>
-      <td>{% if r.link %}<a href="{{ r.link }}" style="color: inherit">{{ r.text }}</a>{% else %}{{ r.text }}{% endif %}</td></tr>
+      <td>{{ r.text }}{% if r.link %} <a class="nowrap small" href="{{ r.link }}">{{ _('Deschide') }}</a>{% endif %}</td></tr>
     {% endfor %}
     </tbody>
   </table>

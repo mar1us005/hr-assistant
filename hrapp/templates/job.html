@@ -1,9 +1,8 @@
 {% extends "base.html" %}
 {% from "_ui.html" import icon, score with context %}
 {% block title %}{{ job.title }}{% endblock %}
-{% block head %}<p class="small" style="margin:0"><a href="/angajari">← {{ _('Angajări') }}</a></p><h1>{{ job.title }}</h1>
-<p>{{ job.department }} · {{ _('șef direct') }} {{ job.manager or '—' }} · {{ job.salary|lei }} lei ·
-{% if job.status == 'deschis' %}<span class="badge ok">{{ _('Deschis') }}</span>{% elif job.status == 'ocupat' %}<span class="badge grey">{{ _('Ocupat') }}</span>{% else %}<span class="badge grey">{{ _('Închis') }}</span>{% endif %}</p>{% endblock %}
+{% block head %}<p class="crumb"><a href="/angajari">{{ _('Angajări') }}</a></p><h1>{{ job.title }}</h1>
+<p class="facts"><span>{{ job.department }}</span>{% if job.manager %}<span>{{ _('șef direct') }} {{ job.manager }}</span>{% endif %}<span>{{ job.salary|lei }} lei</span><span>{% if job.status == 'deschis' %}<span class="badge ok">{{ _('Deschis') }}</span>{% elif job.status == 'ocupat' %}<span class="badge grey">{{ _('Ocupat') }}</span>{% else %}<span class="badge grey">{{ _('Închis') }}</span>{% endif %}</span></p>{% endblock %}
 {% block content %}
 <div class="grid side">
   <div>
@@ -13,7 +12,7 @@
       <table><tbody>
         {% for c in candidates %}
         <tr class="clickable {{ 'selected' if selected and c.id == selected.id }}" onclick="location='/angajari/{{ job.id }}?c={{ c.id }}'">
-          <td><b>{{ c.name }}</b><div class="small muted">{{ _(c.status|capitalize) }}{% if c.status == 'invitat' and c.interview_at %} · {{ c.interview_at[:10]|data }} {{ c.interview_at[11:] }}{% endif %}</div></td>
+          <td><b>{{ c.name }}</b><div class="small muted">{{ _(c.status|capitalize) }}{% if c.status == 'invitat' and c.interview_at %}, {{ c.interview_at[:10]|data }} {{ c.interview_at[11:] }}{% endif %}</div></td>
           <td style="width: 140px">{{ score(c.score or 0) }}</td>
         </tr>
         {% endfor %}
@@ -45,7 +44,7 @@
       <div class="card-head"><h2>{{ _('Cerințele postului') }}</h2>
         {% if v.role == 'director' %}<a class="btn secondary small" href="/angajari/{{ job.id }}/editeaza">{{ icon('edit') }}{{ _('Modifică') }}</a>{% endif %}</div>
       <ul class="checks">{% for r in requirements %}<li>{{ icon('check') }}<span>{{ r }}</span></li>{% endfor %}</ul>
-      <div class="actions" style="margin-top: 14px">
+      <div class="actions" style="margin-top: 16px">
         <form method="post" action="/angajari/{{ job.id }}/anunt"><button class="btn secondary small">{{ icon('spark') }}{{ _('Scrie anunțul cu AI') if ai_on else _('Scrie anunțul') }}</button></form>
         {% if v.role == 'director' %}
         {% if job.status == 'deschis' %}<form method="post" action="/angajari/{{ job.id }}/inchide" onsubmit="return confirm('{{ _('Închizi postul? Candidații în așteptare primesc răspuns de refuz.') }}')"><button class="btn bad small">{{ _('Închide postul') }}</button></form>
@@ -53,7 +52,7 @@
         {% endif %}
       </div>
       {% if ad %}
-      <div class="email" style="margin-top: 14px"><header><b>{{ ad.title }}</b> · <a href="#" onclick="navigator.clipboard.writeText(document.getElementById('ad').innerText);this.textContent='{{ _('Copiat') }}';return false">{{ _('Copiază') }}</a> · <a href="/documente/{{ ad.id }}/word">Word</a></header><pre id="ad">{{ ad.body }}</pre></div>
+      <div class="email" style="margin-top: 16px"><header class="facts"><b>{{ ad.title }}</b><a href="#" onclick="navigator.clipboard.writeText(document.getElementById('ad').innerText);this.textContent='{{ _('Copiat') }}';return false">{{ _('Copiază') }}</a><a href="/documente/{{ ad.id }}/word">Word</a></header><pre id="ad">{{ ad.body }}</pre></div>
       {% endif %}
     </section>
   </div>
@@ -61,18 +60,18 @@
   {% if selected %}{% set s_ = selected %}
   <section class="card">
     <div class="card-head">
-      <div><h2 style="margin-bottom: 2px">{{ s_.name }}</h2><div class="small muted">{{ s_.email }}{% if s_.phone %} · {{ s_.phone }}{% endif %}</div></div>
+      <div><h2 style="margin-bottom: 2px">{{ s_.name }}</h2><div class="facts small"><span>{{ s_.email }}</span>{% if s_.phone %}<span>{{ s_.phone }}</span>{% endif %}</div></div>
       <div class="score-big">{{ s_.score }}<span class="muted" style="font-size: 16px">/100</span></div>
     </div>
-    <div class="actions" style="margin-bottom: 14px">
-      <span class="badge auto">{{ icon('bot') }}{{ _('Evaluat automat') }} · {{ _(s_.ai_mode.split(';')[0]) }}</span>
+    <div class="actions" style="margin-bottom: 16px">
+      <span class="badge auto">{{ icon('bot') }}{{ _('Evaluat automat') }}: {{ _(s_.ai_mode.split(';')[0]) }}</span>
       {% if s_.status == 'evaluat' %}<span class="badge {{ 'ok' if s_.recommendation == 'invită la interviu' else ('bad' if s_.recommendation == 'respinge' else 'om') }}">{{ _('Recomandare') }}: {{ _(s_.recommendation) }}</span>{% endif %}
       {% if s_.status not in ('evaluat', 'nou') %}<span class="badge grey">{{ _(s_.status|capitalize) }}</span>{% endif %}
     </div>
     {% if ';' in s_.ai_mode %}<div class="note" style="margin-bottom: 12px">{{ s_.ai_mode.split(';', 1)[1] }}</div>{% endif %}
     <p>{{ s_.summary }}</p>
-    <div class="grid two" style="gap: 14px; margin: 14px 0">
-      <div><h3>{{ _('Ce acoperă') }}</h3><div class="tags">{% for x in s_.strengths|json %}<span class="tag good">{{ x }}</span>{% else %}<span class="muted small">—</span>{% endfor %}</div></div>
+    <div class="grid two" style="gap: 16px; margin: 16px 0">
+      <div><h3>{{ _('Ce acoperă') }}</h3><div class="tags">{% for x in s_.strengths|json %}<span class="tag good">{{ x }}</span>{% else %}<span class="muted small">{{ _('Nimic') }}</span>{% endfor %}</div></div>
       <div><h3>{{ _('Ce lipsește sau e neclar') }}</h3><div class="tags">{% for x in s_.gaps|json %}<span class="tag gap">{{ x }}</span>{% else %}<span class="muted small">{{ _('Nimic') }}</span>{% endfor %}</div></div>
     </div>
     <h3>{{ _('Întrebări propuse pentru interviu') }}</h3>
@@ -81,7 +80,7 @@
     {% if s_.status in ('evaluat', 'invitat') and job.status == 'deschis' %}
     <div class="note" style="margin-bottom: 12px">{{ icon('person') }} <b>{{ _('Decizia e a omului.') }}</b> {{ _('Aplicația recomandă, dar invitația, refuzul și angajarea le decide directoarea sau șeful.') }}</div>
     {% if s_.status == 'evaluat' %}
-    <details class="box" style="margin-bottom: 10px">
+    <details class="box" style="margin-bottom: 12px">
       <summary>{{ icon('mail') }} {{ _('Invită la interviu') }}</summary>
       <form class="stack" method="post" action="/candidati/{{ s_.id }}/invita">
         <div class="row">
@@ -92,9 +91,9 @@
       </form>
     </details>
     {% else %}
-    <p><span class="badge auto">{{ icon('clock') }}{{ _('Interviu') }}: {{ s_.interview_at[:10]|data }}, {{ s_.interview_at[11:] }} · {{ s_.interview_place }}</span></p>
+    <p><span class="badge auto">{{ icon('clock') }}{{ _('Interviu') }}: {{ s_.interview_at[:10]|data }}, {{ s_.interview_at[11:] }}, {{ s_.interview_place }}</span></p>
     {% endif %}
-    <details class="box" {{ 'open' if s_.status == 'invitat' }} style="margin-bottom: 10px">
+    <details class="box" {{ 'open' if s_.status == 'invitat' }} style="margin-bottom: 12px">
       <summary>{{ icon('check') }} {{ _('Angajează după interviu') }}</summary>
       <form class="stack" method="post" action="/candidati/{{ s_.id }}/angajeaza">
         <div class="row">
@@ -108,14 +107,14 @@
     </details>
     <form method="post" action="/candidati/{{ s_.id }}/respinge"><button class="btn bad small">{{ icon('x') }}{{ _('Respinge') }}</button></form>
     {% elif hired %}
-    <p><a class="btn secondary" href="/angajati/{{ hired.id }}">{{ _('Vezi fișa angajatului') }} →</a></p>
+    <p><a class="btn secondary" href="/angajati/{{ hired.id }}">{{ icon('person') }}{{ _('Vezi fișa angajatului') }}</a></p>
     {% endif %}
 
     {% if emails %}
-    <h3 style="margin-top: 18px">{{ _('Trimis automat') }}</h3>
+    <h3 style="margin-top: 20px">{{ _('Trimis automat') }}</h3>
     {% for e in emails %}
     {% if e.kind == 'invitatie' %}<p><a class="btn secondary small" href="/documente/{{ e.id }}/ics">{{ icon('calendar') }}{{ _('Invitația pentru calendar (.ics)') }}</a></p>
-    {% else %}<div class="email" style="margin-bottom: 10px"><header><b>{{ e.title }}</b><br><span class="muted">{{ _('către') }} {{ e.recipient }} · {{ e.created_at }}</span></header><pre>{{ e.body }}</pre></div>{% endif %}
+    {% else %}<div class="email" style="margin-bottom: 12px"><header><b>{{ e.title }}</b><div class="facts small"><span>{{ _('către') }} {{ e.recipient }}</span><span>{{ e.created_at }}</span></div></header><pre>{{ e.body }}</pre></div>{% endif %}
     {% endfor %}
     {% endif %}
   </section>

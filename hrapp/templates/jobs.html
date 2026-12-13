@@ -12,8 +12,8 @@
       <tbody>
       {% for j in jobs %}
       <tr class="clickable" onclick="location='/angajari/{{ j.id }}'">
-        <td><a href="/angajari/{{ j.id }}"><b>{{ j.title }}</b></a></td><td>{{ j.department }}</td><td>{{ j.manager or '—' }}</td>
-        <td class="num">{{ j.n }}</td><td>{% if j.best is not none %}{{ score(j.best) }}{% else %}<span class="muted">—</span>{% endif %}</td>
+        <td class="nowrap"><a href="/angajari/{{ j.id }}"><b>{{ j.title }}</b></a></td><td>{{ j.department }}</td><td>{{ j.manager or '' }}</td>
+        <td class="num">{{ j.n }}</td><td>{% if j.best is not none %}{{ score(j.best) }}{% else %}<span class="muted small">{{ _('niciun candidat') }}</span>{% endif %}</td>
         <td>{% if j.status == 'deschis' %}<span class="badge ok">{{ _('Deschis') }}</span>{% elif j.status == 'ocupat' %}<span class="badge grey">{{ _('Ocupat') }}</span>{% else %}<span class="badge grey">{{ _('Închis') }}</span>{% endif %}</td>
       </tr>
       {% endfor %}
@@ -30,7 +30,7 @@
         <div class="field"><label>{{ _('Departament') }}</label><input name="department" required></div>
         <div class="field"><label>{{ _('Salariu (lei)') }}</label><input name="salary" type="number" min="0" step="100" required></div>
       </div>
-      <div class="field"><label>{{ _('Șeful direct') }}</label><select name="manager_id">{% for m in managers %}<option value="{{ m.id }}">{{ m.name }} · {{ m.department }}</option>{% endfor %}</select></div>
+      <div class="field"><label>{{ _('Șeful direct') }}</label><select name="manager_id">{% for m in managers %}<option value="{{ m.id }}">{{ m.name }} ({{ m.department }})</option>{% endfor %}</select></div>
       <div class="field"><label>{{ _('Cerințe') }}</label><textarea name="requirements" required></textarea>
         <div class="hint">{{ _('Câte o cerință pe rând. AI-ul compară fiecare CV cu ele.') }}</div></div>
       <button class="btn">{{ icon('plus') }}{{ _('Deschide postul') }}</button>

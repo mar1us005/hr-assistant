@@ -17,11 +17,11 @@ from .documents import fmt_date
 log = logging.getLogger("hrapp.telegram")
 
 HELP = ("Comenzi:\n"
-        "/zile – câte zile de concediu mai ai\n"
-        "/concediu 01.02.2027 05.02.2027 – ceri concediu de odihnă\n"
-        "/cereri – cererile tale\n"
-        "/deaprobat – cererile echipei care așteaptă decizia ta (pentru șefi)\n"
-        "/aproba 12 sau /respinge 12 – decizi o cerere (pentru șefi)\n"
+        "/zile: câte zile de concediu mai ai\n"
+        "/concediu 01.02.2027 05.02.2027: ceri concediu de odihnă\n"
+        "/cereri: cererile tale\n"
+        "/deaprobat: cererile echipei care așteaptă decizia ta (pentru șefi)\n"
+        "/aproba 12 sau /respinge 12: decizi o cerere (pentru șefi)\n"
         "Orice altă întrebare o scrii simplu, ca într-un chat cu HR.")
 
 
@@ -73,16 +73,16 @@ def handle(conn, chat_id: str | int, text: str) -> str:
             return f"Nu am putut înregistra cererea: {error}"
         leave = conn.execute("SELECT * FROM leaves WHERE id = ?", (leave_id,)).fetchone()
         if leave["status"] == "aprobat automat":
-            return f"Aprobat automat: {fmt_date(leave['start'])} – {fmt_date(leave['end'])}, {leave['days']} zile. Ordinul e gata."
+            return f"Aprobat automat: {fmt_date(leave['start'])}-{fmt_date(leave['end'])}, {leave['days']} zile. Ordinul e gata."
         return (f"Cererea ({leave['days']} zile) a ajuns la șef, pentru că: " + " ".join(json.loads(leave["reasons"])) +
                 " Te anunț când decide.")
     if command == "/cereri":
         rows = conn.execute("SELECT * FROM leaves WHERE employee_id = ? ORDER BY start DESC LIMIT 6", (employee_id,)).fetchall()
-        return "\n".join(f"#{r['id']} {fmt_date(r['start'])} – {fmt_date(r['end'])}, {r['days']} zile: {r['status']}" for r in rows) or "Nicio cerere."
+        return "\n".join(f"#{r['id']} {fmt_date(r['start'])}-{fmt_date(r['end'])}, {r['days']} zile: {r['status']}" for r in rows) or "Nicio cerere."
     if command == "/deaprobat":
         rows = conn.execute("SELECT l.*, e.name FROM leaves l JOIN employees e ON e.id = l.employee_id "
                             "WHERE l.status = 'la șef' AND e.manager_id = ? ORDER BY l.start", (employee_id,)).fetchall()
-        return "\n".join(f"#{r['id']} {r['name']}: {fmt_date(r['start'])} – {fmt_date(r['end'])}, {r['days']} zile. "
+        return "\n".join(f"#{r['id']} {r['name']}: {fmt_date(r['start'])}-{fmt_date(r['end'])}, {r['days']} zile. "
                          + " ".join(json.loads(r["reasons"] or "[]")) for r in rows) or "Nimic de aprobat."
     if command in ("/aproba", "/respinge"):
         leave_id = rest.strip().lstrip("#")

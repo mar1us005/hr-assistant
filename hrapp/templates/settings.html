@@ -13,7 +13,7 @@
       <tr><td>{{ _('Preaviz la demisie') }}</td><td class="num"><b>{{ _('{n} zile', n=s.resignation_notice_days) }}</b></td></tr>
       <tr><td>{{ _('Notă de la care se propune invitația la interviu') }}</td><td class="num"><b>{{ s.invite_threshold }}</b>/100</td></tr>
       <tr><td>{{ _('Notă sub care se propune refuzul') }}</td><td class="num"><b>{{ s.reject_threshold }}</b>/100</td></tr>
-      <tr><td>{{ _('Sărbători legale încărcate') }}</td><td class="num"><b>{{ s.holidays|length }}</b> (2026–2027)</td></tr>
+      <tr><td>{{ _('Sărbători legale încărcate') }}</td><td class="num"><b>{{ s.holidays|length }}</b> (2026, 2027)</td></tr>
       <tr><td>{{ _('Conturi de test pe pagina de intrare') }}</td><td class="num"><b>{{ _('da') if s.demo_logins else _('nu') }}</b></td></tr>
     </table>
     <p class="note" style="margin-top: 12px">{{ _('Din 1 ianuarie 2028, Codul muncii trece la minimum 22 de zile lucrătoare de concediu. Atunci se modifică doar reguli.toml.') }}</p>

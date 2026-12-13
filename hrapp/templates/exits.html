@@ -24,7 +24,7 @@
   <section class="card">
     <h2>{{ _('Înregistrează o plecare') }}</h2>
     <form class="stack" method="post" action="/plecari">
-      <div class="field"><label>{{ _('Angajatul') }}</label><select name="employee_id" required>{% for a in active %}<option value="{{ a.id }}" {{ 'selected' if preselect == a.id }}>{{ a.name }} · {{ a.position }}</option>{% endfor %}</select></div>
+      <div class="field"><label>{{ _('Angajatul') }}</label><select name="employee_id" required>{% for a in active %}<option value="{{ a.id }}" {{ 'selected' if preselect == a.id }}>{{ a.name }} ({{ a.position }})</option>{% endfor %}</select></div>
       <div class="field"><label>{{ _('Motivul') }}</label><select name="reason">{% for key, val in EXIT_REASONS.items() %}<option value="{{ key }}">{{ _(val[0]) }}</option>{% endfor %}</select></div>
       <div class="row">
         <div class="field"><label>{{ _('Anunțat pe') }}</label><input type="date" name="notified" value="{{ today.isoformat() }}" required></div>

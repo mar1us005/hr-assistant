@@ -16,7 +16,7 @@ from ..i18n import translate
 
 HERE = Path(__file__).resolve().parent.parent
 templates = Jinja2Templates(directory=HERE / "templates")
-templates.env.filters["data"] = lambda v: fmt_date(v) if v else "—"
+templates.env.filters["data"] = lambda v: fmt_date(v) if v else ""
 templates.env.filters["lei"] = money
 templates.env.filters["json"] = db.loads
 templates.env.globals.update(LEAVE_KINDS=rules.LEAVE_KINDS, EXIT_REASONS=rules.EXIT_REASONS, EXIT_CATEGORIES=rules.EXIT_CATEGORIES,

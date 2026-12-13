@@ -128,4 +128,4 @@ def previous_workday(day: date) -> date:
 
 
 def mask_idnp(idnp: str | None) -> str:
-    return "—" if not idnp else "•" * (len(idnp) - 4) + idnp[-4:]
+    return "" if not idnp else "•" * (len(idnp) - 4) + idnp[-4:]

@@ -1,17 +1,20 @@
 {% from "_ui.html" import icon with context %}
 <!doctype html>
 <html lang="{{ lang }}">
+<script>document.documentElement.classList.add('js')</script>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="{{ _('Angajări, concedii și plecări: munca de rutină o face aplicația, oamenii doar decid.') }}">
 <title>{% block title %}{{ _('Asistent HR') }}{% endblock %} · {{ company.nume }}</title>
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
 <div class="layout">
   <aside class="sidebar">
-    <div class="brand"><div class="logo">HR</div><div><b>{{ _('Asistent HR') }}</b><span>{{ company.nume }}</span></div></div>
-    <nav class="nav">
+    <div class="sidebar-top"><div class="brand"><div class="logo" aria-hidden="true">HR</div><div><b>{{ _('Asistent HR') }}</b><span>{{ company.nume }}</span></div></div>
+    <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="nav">{{ icon('list') }}{{ _('Meniu') }}</button></div>
+    <nav class="nav" id="nav" aria-label="{{ _('Meniu') }}">
       {% if v.role != 'angajat' %}
       <a href="/" class="{{ 'active' if path == '/' }}">{{ icon('home') }}{{ _('Panou') }}{% if pending_count %}<span class="count">{{ pending_count }}</span>{% endif %}</a>
       {% endif %}
@@ -49,7 +52,7 @@
           <input type="hidden" name="next_url" value="{{ path }}">
           <button name="limba" value="ro" class="{{ 'on' if lang == 'ro' }}">RO</button><button name="limba" value="ru" class="{{ 'on' if lang == 'ru' }}">RU</button>
         </form>
-        <a class="bell" href="/notificari" title="{{ _('Notificări') }}">{{ icon('bell') }}{% if unread %}<span>{{ unread }}</span>{% endif %}</a>
+        <a class="bell" href="/notificari" title="{{ _('Notificări') }}" aria-label="{{ _('Notificări') }}{% if unread %}: {{ unread }}{% endif %}">{{ icon('bell') }}{% if unread %}<span>{{ unread }}</span>{% endif %}</a>
         <details class="user">
           <summary><span class="avatar">{{ v.name.split()[0][0] }}{{ v.name.split()[-1][0] }}</span><span class="who"><b>{{ v.name }}</b><small>{{ _(v.label) }}</small></span></summary>
           <div class="menu">
@@ -64,5 +67,11 @@
     {% block content %}{% endblock %}
   </main>
 </div>
+<script>
+document.querySelector('.menu-toggle').addEventListener('click', function () {
+  var side = this.closest('.sidebar'), open = side.classList.toggle('open');
+  this.setAttribute('aria-expanded', open ? 'true' : 'false');
+});
+</script>
 </body>
 </html>

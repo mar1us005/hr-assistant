@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "_ui.html" import icon with context %}
 {% block title %}{{ _('Contul meu') }}{% endblock %}
-{% block head %}<h1>{{ _('Contul meu') }}</h1><p>{{ v.name }} · {{ _('utilizator') }} <span class="kbd">{{ v.username }}</span></p>{% endblock %}
+{% block head %}<h1>{{ _('Contul meu') }}</h1><p class="facts"><span>{{ v.name }}</span><span>{{ _('utilizator') }} <span class="kbd">{{ v.username }}</span></span></p>{% endblock %}
 {% block content %}
 {% if first %}<div class="flash ok">{{ icon('key') }}<span>{{ _('Bun venit! Alege-ți o parolă nouă ca să continui.') }}</span></div>{% endif %}
 <div class="grid two">

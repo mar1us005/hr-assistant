@@ -9,8 +9,8 @@
   {% for l in pending %}
   <div class="task" style="align-items: flex-start">
     <div class="text">
-      <b>{{ l.name }}</b> · {{ l.position }}<br>
-      {{ _(LEAVE_KINDS[l.kind]) }}, {{ l.start|data }} – {{ l.end|data }} · <b>{{ l.days }} {{ _('zile') }}</b>{% if l.note %} · „{{ l.note }}”{% endif %}
+      <b>{{ l.name }}</b> <span class="muted">({{ l.position }})</span><br>
+      {{ _(LEAVE_KINDS[l.kind]) }}, <span class="nowrap">{{ l.start|data }}-{{ l.end|data }}</span>, <b>{{ l.days }} {{ _('zile') }}</b>{% if l.note %}<div class="small">„{{ l.note }}”</div>{% endif %}
       {{ checks(l.checks|json, l.reasons|json) }}
     </div>
     <form method="post" action="/concedii/{{ l.id }}/decizie" style="display: grid; gap: 8px; min-width: 210px">
@@ -50,10 +50,10 @@
     {% if v.role == 'angajat' %}<h2>{{ _('Cererile mele') }}</h2>{% set rows = mine %}
     {% else %}<h2>{{ _('Cereri recente') }}{% if v.role == 'sef' %} {{ _('în departament') }}{% endif %}</h2>{% set rows = recent %}{% endif %}
     {% for l in rows %}
-    <div class="task" style="align-items: flex-start; {{ 'background: #f7f9ff; margin: 0 -10px; padding: 10px;' if new_id == l.id }}">
+    <div class="task{{ ' fresh' if new_id == l.id }}" style="align-items: flex-start">
       <div class="text">
-        {% if v.role != 'angajat' %}<b>{{ l.name }}</b> · {% endif %}{{ l.start|data }} – {{ l.end|data }} · {{ l.days }} {{ _('zile') }}
-        <div class="small muted">{{ _(LEAVE_KINDS[l.kind]) }}{% if l.decided_by %} · {{ _('decis de') }} {{ _(l.decided_by) }}{% endif %}</div>
+        {% if v.role != 'angajat' %}<b>{{ l.name }}</b>: {% endif %}<span class="nowrap">{{ l.start|data }}-{{ l.end|data }}</span>, {{ l.days }} {{ _('zile') }}
+        <div class="facts small"><span>{{ _(LEAVE_KINDS[l.kind]) }}</span>{% if l.decided_by %}<span>{{ _('decis de') }} {{ _(l.decided_by) }}</span>{% endif %}</div>
         {% if l.checks|json or l.reasons|json %}{{ checks(l.checks|json, l.reasons|json) }}{% endif %}
       </div>
       <div style="display: grid; gap: 6px; justify-items: end">

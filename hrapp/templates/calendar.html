@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% from "_ui.html" import icon with context %}
 {% block title %}{{ _('Calendar') }}{% endblock %}
-{% block head %}<h1>{{ _('Calendarul echipei') }} · {{ _(month)|capitalize }} {{ year }}</h1><p>{{ _('Cine lipsește și când. Se completează singur din cererile de concediu.') }}</p>{% endblock %}
+{% block head %}<h1>{{ _('Calendarul echipei') }}: {{ _(month)|capitalize }} {{ year }}</h1><p>{{ _('Cine lipsește și când. Se completează singur din cererile de concediu.') }}</p>{% endblock %}
 {% block content %}
 <section class="card">
   <div class="card-head">
-    <div class="actions"><a class="btn secondary small" href="/calendar?luna={{ prev_month }}">← {{ _('Luna trecută') }}</a><a class="btn secondary small" href="/calendar?luna={{ next_month }}">{{ _('Luna viitoare') }} →</a></div>
-    <div class="legend"><span><span class="badge" style="background:#5c7cfa;color:#fff">&nbsp;</span> {{ _('concediu aprobat') }}</span><span><span class="badge" style="background:#ffd8a8">&nbsp;</span> {{ _('așteaptă șeful') }}</span><span><span class="badge" style="background:#fff1f0">&nbsp;</span> {{ _('sărbătoare') }}</span></div>
+    <div class="actions"><a class="btn secondary small" href="/calendar?luna={{ prev_month }}">{{ _('Luna trecută') }}</a><a class="btn secondary small" href="/calendar?luna={{ next_month }}">{{ _('Luna viitoare') }}</a></div>
+    <div class="legend"><span><span class="swatch on"></span>{{ _('concediu aprobat') }}</span><span><span class="swatch wait"></span>{{ _('așteaptă șeful') }}</span><span><span class="swatch hol"></span>{{ _('sărbătoare') }}</span></div>
   </div>
   {% if people %}
   <div class="cal">
@@ -27,7 +27,7 @@
 {% if interviews %}
 <section class="card">
   <h2>{{ _('Interviuri luna aceasta') }}</h2>
-  <ul class="list">{% for i in interviews %}<li><span class="dot om"></span><div class="grow"><a href="/angajari/{{ i.job_id }}?c={{ i.id }}"><b>{{ i.name }}</b></a> · {{ i.title }}<div class="meta">{{ i.interview_place }}</div></div><span class="when">{{ i.interview_at[:10]|data }}, {{ i.interview_at[11:] }}</span></li>{% endfor %}</ul>
+  <ul class="list">{% for i in interviews %}<li><div class="grow"><a href="/angajari/{{ i.job_id }}?c={{ i.id }}"><b>{{ i.name }}</b></a>, {{ i.title }}<div class="meta">{{ i.interview_place }}</div></div><span class="when">{{ i.interview_at[:10]|data }}, {{ i.interview_at[11:] }}</span></li>{% endfor %}</ul>
 </section>
 {% endif %}
 {% endblock %}

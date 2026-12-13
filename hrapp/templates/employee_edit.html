@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "_ui.html" import icon with context %}
 {% block title %}{{ _('Modifică fișa') }}{% endblock %}
-{% block head %}<p class="small" style="margin:0"><a href="/angajati/{{ e.id }}">← {{ e.name }}</a></p><h1>{{ _('Modifică fișa') }}</h1>{% endblock %}
+{% block head %}<p class="crumb"><a href="/angajati/{{ e.id }}">{{ e.name }}</a></p><h1>{{ _('Modifică fișa') }}</h1>{% endblock %}
 {% block content %}
 <section class="card" style="max-width: 760px">
   <form class="stack" method="post" action="/angajati/{{ e.id }}/editeaza">
@@ -19,7 +19,7 @@
       <div class="field"><label>{{ _('Departament') }}</label><input name="department" value="{{ e.department }}" required></div>
     </div>
     <div class="row">
-      <div class="field"><label>{{ _('Șeful direct') }}</label><select name="manager_id"><option value="0">—</option>{% for m in managers %}<option value="{{ m.id }}" {{ 'selected' if m.id == e.manager_id }}>{{ m.name }} · {{ m.department }}</option>{% endfor %}</select></div>
+      <div class="field"><label>{{ _('Șeful direct') }}</label><select name="manager_id"><option value="0">{{ _('fără șef direct') }}</option>{% for m in managers %}<option value="{{ m.id }}" {{ 'selected' if m.id == e.manager_id }}>{{ m.name }} ({{ m.department }})</option>{% endfor %}</select></div>
       <div class="field"><label>{{ _('Salariu (lei)') }}</label><input name="salary" type="number" step="100" value="{{ e.salary|int }}" required></div>
     </div>
     <div class="actions"><button class="btn">{{ _('Salvează') }}</button><a class="btn secondary" href="/angajati/{{ e.id }}">{{ _('Renunță') }}</a></div>

@@ -24,7 +24,7 @@ Română și rusă fluent, vorbit și scris
 Lucru cu un sistem CRM
 Comunicare scrisă clară, fără greșeli
 Engleză de bază
-Disponibilitate full-time, luni–vineri"""
+Disponibilitate full-time, de luni până vineri"""
 
 DEV_JOB = """Python sau JavaScript, cel puțin la nivel de proiecte proprii
 Baze de date SQL

@@ -14,7 +14,7 @@
     <tbody>
     {% for e in employees %}
     <tr class="clickable" onclick="location='/angajati/{{ e.id }}'">
-      <td><a href="/angajati/{{ e.id }}"><b>{{ e.name }}</b></a></td><td>{{ e.position }}</td><td>{{ e.department }}</td><td>{{ e.manager or '—' }}</td>
+      <td><a href="/angajati/{{ e.id }}"><b>{{ e.name }}</b></a></td><td>{{ e.position }}</td><td>{{ e.department }}</td><td>{{ e.manager or '' }}</td>
       <td>{{ e.hire_date|data }}</td><td class="num">{{ balances[e.id].left }} / {{ balances[e.id].entitled }}</td>
       <td>{% if e.status == 'activ' %}<span class="badge ok">{{ _('Activ') }}</span>{% elif e.status == 'nou' %}<span class="badge auto">{{ _('Începe') }} {{ e.hire_date|data }}</span>{% elif e.status == 'pleacă' %}<span class="badge om">{{ _('Pleacă') }} {{ e.last_day|data }}</span>{% else %}<span class="badge grey">{{ _('Plecat') }}</span>{% endif %}</td>
     </tr>

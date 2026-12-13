@@ -16,7 +16,7 @@ from .documents import fmt_date, money
 RULEBOOK = Path(__file__).resolve().parent / "sabloane" / "regulament.md"
 
 SYSTEM = (
-    "Ești „Întreabă HR”, asistentul de resurse umane al firmei. Răspunzi scurt (2–5 propoziții), prietenos, în limba în care ți se "
+    "Ești „Întreabă HR”, asistentul de resurse umane al firmei. Răspunzi scurt (2-5 propoziții), prietenos, în limba în care ți se "
     "scrie, DOAR din contextul primit: datele angajatului care întreabă și regulamentul intern. Dacă răspunsul nu e în context, "
     "spui sincer că nu știi și cui să se adreseze. Nu inventa reguli, sume sau date. Nu dai informații despre alți angajați. "
     "Pentru cereri (concediu etc.) explici unde se fac în aplicație. Răspunzi doar cu JSON."
@@ -36,7 +36,7 @@ def context(conn, employee_id: int) -> str:
         f"Salariul lui de funcție: {money(e['salary'])} lei.",
         *[f"Concediu de odihnă {b['year']}: {b['entitled']} zile cuvenite, {b['used']} folosite sau cerute, {b['left']} rămase." for b in balances],
         "Cererile lui de concediu: " + ("; ".join(
-            f"{fmt_date(lv['start'])}–{fmt_date(lv['end'])}, {lv['days']} zile, {lv['kind']}, {lv['status']}" for lv in leaves) or "niciuna") + ".",
+            f"{fmt_date(lv['start'])}-{fmt_date(lv['end'])}, {lv['days']} zile, {lv['kind']}, {lv['status']}" for lv in leaves) or "niciuna") + ".",
         "Următoarele sărbători nelucrătoare: " + ", ".join(fmt_date(h) for h in holidays) + ".",
     ]
     if e["status"] == "pleacă":
@@ -81,14 +81,14 @@ def answer_with_rules(conn, employee_id: int, question: str) -> str:
                   f"Откройте раздел Отпуска, выберите тип и период и отправьте заявку. Если дней хватает, заявка подана не менее чем за "
                   f"{n} дней и никого из отдела нет в это время, она одобряется автоматически; иначе решает руководитель.")
     if has("sef", "начальник", "руковод"):
-        return tr(f"Șeful tău direct este {boss}.", f"Ваш непосредственный руководитель — {boss}.")
+        return tr(f"Șeful tău direct este {boss}.", f"Ваш непосредственный руководитель: {boss}.")
     if has("salari", "зарплат", "plata", "avans", "аванс"):
         return tr(f"Salariul tău de funcție e de {money(e['salary'])} lei și se plătește de două ori pe lună. Pentru certificate sau "
                   "întrebări despre calcul, scrie contabilității.",
-                  f"Ваш должностной оклад — {money(e['salary'])} леев, выплачивается два раза в месяц. За справками и вопросами о "
+                  f"Ваш должностной оклад: {money(e['salary'])} леев, выплачивается два раза в месяц. За справками и вопросами о "
                   "расчёте обращайтесь в бухгалтерию.")
     if has("program", "ora de", "график", "расписан"):
-        return tr("Programul e luni–vineri, 9:00–18:00, cu o oră de pauză.", "График: понедельник–пятница, 9:00–18:00, час перерыва.")
+        return tr("Programul e de luni până vineri, 9:00-18:00, cu o oră de pauză.", "График: с понедельника по пятницу, 9:00-18:00, час перерыва.")
     director = settings().company["director"]
     return tr(f"Nu știu sigur. Întreabă-l pe șeful tău direct, {boss}, sau pe directoarea {director}. (Fără AI, răspund doar la "
               "întrebările frecvente: zile de concediu, cereri, concediu medical, demisie, sărbători, program.)",
